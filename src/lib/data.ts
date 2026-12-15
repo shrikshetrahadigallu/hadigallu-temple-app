@@ -1,5 +1,5 @@
 export type Settings = {
-  temple_name: string; address: string; upi_id: string; upi_payee: string; whatsapp: string; email: string;
+  temple_name: string; address: string; upi_id: string; upi_payee: string; whatsapp: string; email: string; use_events: boolean;
 };
 export type Group = { id: number; code: string; name_kn: string; name_en: string; sort: number };
 export type Seva = { id: number; group_id: number; name_kn: string; name_en: string; price: number; active: boolean; sort: number };
@@ -7,7 +7,7 @@ export type TEvent = { id: number; group_id: number; name_kn: string; event_date
 export type Member = { name: string; nakshatra: string; rashi: string };
 export type Item = { seva_id: number; name_kn: string; name_en: string; price: number; qty: number };
 export type Booking = {
-  id: string; booking_no: string; event_id: number; seva_date: string | null; devotee_id: string | null;
+  id: string; booking_no: string; event_id: number | null; seva_date: string | null; devotee_id: string | null;
   name: string; phone: string; gotra: string; nakshatra: string; rashi: string; family: Member[];
   address: string; pincode: string; items: Item[]; seva_total: number; extra: number; total: number;
   source: 'online' | 'counter'; pay_mode: 'upi' | 'cash' | 'bank'; utr: string;

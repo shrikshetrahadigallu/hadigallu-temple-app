@@ -14,7 +14,8 @@ export default function SettingsPage() {
   return (
     <main className="wrap page">
       <h1>ಸೆಟ್ಟಿಂಗ್ಸ್</h1>
-      <EventsCard />
+      <UseEventsCard />
+      {o.settings.use_events && <EventsCard />}
       <SevasCard />
       <ReceiptNoCard />
       <TempleCard />
@@ -27,7 +28,7 @@ function TempleCard() {
   const { settings, reload } = useOffice();
   const [s, setS] = useState<Settings>(settings);
   const [m, setM] = useState({});
-  const f = (k: keyof Settings, label: string, hint?: string) => (
+  const f = (k: Exclude<keyof Settings, 'use_events'>, label: string, hint?: string) => (
     <label className="f"><span>{label}{hint && <small> — {hint}</small>}</span><input value={s[k]} onChange={e => setS({ ...s, [k]: e.target.value })} /></label>
   );
   return (
@@ -39,9 +40,32 @@ function TempleCard() {
       <div className="row">{f('whatsapp', 'WhatsApp', '91 ಸೇರಿಸಿ, ಉದಾ 919663702615')}{f('email', 'ಇಮೇಲ್')}</div>
       <Msg m={m} />
       <div><button className="btn" onClick={async () => {
-        const { error } = await sb.from('settings').update({ ...s, updated_at: new Date().toISOString() }).eq('id', 1);
+        const { temple_name, address, upi_id, upi_payee, whatsapp, email } = s;
+        const { error } = await sb.from('settings').update({ temple_name, address, upi_id, upi_payee, whatsapp, email, updated_at: new Date().toISOString() }).eq('id', 1);
         setM(error ? { err: errMsg(error) } : { ok: 'ಉಳಿಸಲಾಗಿದೆ.' }); if (!error) reload();
       }}>ಉಳಿಸಿ</button></div>
+    </section>
+  );
+}
+
+function UseEventsCard() {
+  const { settings, reload } = useOffice();
+  const [m, setM] = useState({});
+  const on = settings.use_events;
+  return (
+    <section className="card">
+      <h2>ಉತ್ಸವ ಆಯ್ಕೆ</h2>
+      <label className="chk" style={{ fontSize: 17 }}>
+        <input type="checkbox" checked={on} onChange={async e => {
+          const { error } = await sb.from('settings').update({ use_events: e.target.checked, updated_at: new Date().toISOString() }).eq('id', 1);
+          setM(error ? { err: errMsg(error) } : {}); if (!error) reload();
+        }} />
+        <b>{on ? 'ಉತ್ಸವ ಆಯ್ಕೆ ಚಾಲೂ ಇದೆ' : 'ಉತ್ಸವ ಆಯ್ಕೆ ಆಫ್ ಆಗಿದೆ'}</b>
+      </label>
+      <p className="note">{on
+        ? 'ಭಕ್ತರು ಮತ್ತು ಕೌಂಟರ್ ಮೊದಲು ಉತ್ಸವ (ಉದಾ: ಮಕರ ಸಂಕ್ರಮಣ) ಆರಿಸುತ್ತಾರೆ; ಆ ಉತ್ಸವದ ಸೇವೆಗಳು ಮಾತ್ರ ಕಾಣುತ್ತವೆ. ರಿಜಿಸ್ಟರ್ ಮತ್ತು ಸಂಕಲ್ಪ ಪಟ್ಟಿ ಉತ್ಸವವಾರು.'
+        : 'ಉತ್ಸವ ಕೇಳುವುದಿಲ್ಲ — ಎಲ್ಲ ಸೇವೆಗಳು ಗುಂಪುಗಳಾಗಿ ಕಾಣುತ್ತವೆ, ಸೇವೆಯ ದಿನಾಂಕ ಮಾತ್ರ ಆರಿಸಬೇಕು. ರಿಜಿಸ್ಟರ್ ಮತ್ತು ಸಂಕಲ್ಪ ಪಟ್ಟಿ ದಿನಾಂಕವಾರು. ನವರಾತ್ರಿಯಂತಹ ಉತ್ಸವಕ್ಕೆ ಬೇಕಾದಾಗ ಚಾಲೂ ಮಾಡಿ.'}</p>
+      <Msg m={m} />
     </section>
   );
 }

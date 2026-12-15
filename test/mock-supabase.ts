@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const now = new Date().toISOString();
 const db: Record<string, any[]> = {
-  settings: [{ id: 1, temple_name: 'ಶ್ರೀ ಅಭಯಲಕ್ಷ್ಮೀನೃಸಿಂಹ ದೇವಸ್ಥಾನ, ಹಾದಿಗಲ್ಲು', address: 'ಹಾದಿಗಲ್ಲು, ತೀರ್ಥಹಳ್ಳಿ ತಾಲೂಕು, ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆ - 577 422', upi_id: '68901911017875@cnrb', upi_payee: 'SHRI ABHAYA LAKSHMINARASIMHA DEVASTHANA', whatsapp: '919663702615', email: 'shrikshetrahadigallu@gmail.com' }],
+  settings: [{ id: 1, temple_name: 'ಶ್ರೀ ಅಭಯಲಕ್ಷ್ಮೀನೃಸಿಂಹ ದೇವಸ್ಥಾನ, ಹಾದಿಗಲ್ಲು', address: 'ಹಾದಿಗಲ್ಲು, ತೀರ್ಥಹಳ್ಳಿ ತಾಲೂಕು, ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆ - 577 422', upi_id: '68901911017875@cnrb', upi_payee: 'SHRI ABHAYA LAKSHMINARASIMHA DEVASTHANA', whatsapp: '919663702615', email: 'shrikshetrahadigallu@gmail.com', use_events: false }],
   seva_groups: [{ id: 1, code: 'sank', name_kn: 'ಸಂಕ್ರಮಣ ಸೇವೆ', name_en: 'Sankramana', sort: 1 }, { id: 2, code: 'nav', name_kn: 'ನವರಾತ್ರಿ ಸೇವೆ', name_en: 'Navaratri', sort: 2 }, { id: 3, code: 'daily', name_kn: 'ಹೋಮ · ದೀಪ ನಮಸ್ಕಾರ', name_en: '', sort: 3 }],
   sevas: [
     { id: 1, group_id: 1, name_kn: 'ಶ್ರೀ ಭೂತರಾಜರ ಪೂಜೆ', name_en: 'Bhootarajara Pooje', price: 251, active: true, sort: 1 },

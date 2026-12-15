@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Member, NAK, RASHI, Seva, inr } from '../lib/data';
+import { Group, Member, NAK, RASHI, Seva, inr } from '../lib/data';
 
 export type Devotee = {
   name: string; phone: string; gotra: string; nakshatra: string; rashi: string;
@@ -88,6 +88,23 @@ export function SevaPicker({ sevas, qty, setQty, prices, setPrices }: {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+export function GroupedSevaPicker(props: {
+  sevas: Seva[]; groups: Group[]; qty: Qty; setQty: (q: Qty) => void; prices?: Record<number, string>; setPrices?: (p: Record<number, string>) => void;
+}) {
+  const gs = props.groups.filter(g => props.sevas.some(s => s.group_id === g.id));
+  if (gs.length <= 1) return <SevaPicker {...props} />;
+  return (
+    <div style={{ display: 'grid', gap: 14 }}>
+      {gs.map(g => (
+        <div key={g.id} style={{ display: 'grid', gap: 8 }}>
+          <h3 style={{ fontSize: 18, color: 'var(--mar)' }}>{g.name_kn}</h3>
+          <SevaPicker {...props} sevas={props.sevas.filter(s => s.group_id === g.id)} />
+        </div>
+      ))}
     </div>
   );
 }

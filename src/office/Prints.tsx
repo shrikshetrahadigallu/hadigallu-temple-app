@@ -2,13 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { sb, errMsg } from '../lib/supabase';
 import { Booking, PAY, STATUS, fmtDate, fmtDateTime, nakKn, rashiKn, rno } from '../lib/data';
 import { useOffice } from './Shell';
-import { EventSelect, fetchBookings, useEventChoice } from './Register';
+import { Filter, fetchBookings, useDayChoice, useEventChoice } from './Register';
 
 type View = 'sankalpa' | 'labels';
 
 export default function Prints() {
   const { settings, events } = useOffice();
   const [ev, setEv] = useEventChoice();
+  const [day, setDay] = useDayChoice();
+  const useEv = settings.use_events;
   const [rows, setRows] = useState<Booking[]>([]);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
@@ -18,11 +20,12 @@ export default function Prints() {
   const [onlyUnsent, setOnlyUnsent] = useState(true);
 
   const load = useCallback(async () => {
-    try { setRows(await fetchBookings(ev)); setErr(''); } catch (x) { setErr(errMsg(x)); }
-  }, [ev]);
+    try { setRows(await fetchBookings(useEv ? ev : 'all', useEv ? '' : day)); setErr(''); } catch (x) { setErr(errMsg(x)); }
+  }, [ev, day, useEv]);
   useEffect(() => { load(); }, [load]);
 
-  const event = events.find(e => String(e.id) === ev);
+  const event = useEv ? events.find(e => String(e.id) === ev) : undefined;
+  const title = useEv ? (event ? `${event.name_kn}${event.event_date ? ' · ' + fmtDate(event.event_date) : ''}` : 'ಎಲ್ಲ ಉತ್ಸವಗಳು') : (day ? fmtDate(day) : 'ಎಲ್ಲ ದಿನಗಳು');
   const live = rows.filter(r => r.status === 'confirmed' || (withPending && r.status === 'pending'));
 
   // Sankalpa: group by seva, each family once per seva.
@@ -45,7 +48,7 @@ export default function Prints() {
   function csv() {
     const q = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const head = ['Receipt No', 'Booking No', 'Status', 'Event', 'Seva date', 'Name', 'Gotra', 'Nakshatra', 'Rashi', 'Family', 'Sevas', 'Seva amount', 'Extra kanike', 'Total', 'Payment', 'UTR', 'Source', 'Phone', 'Address', 'Pincode', 'Prasada', 'Note', 'Booked on', 'Receipt on'];
-    const evName = (id: number) => events.find(e => e.id === id)?.name_kn || '';
+    const evName = (id: number | null) => events.find(e => e.id === id)?.name_kn || '';
     const lines = [...rows].sort((a, b) => (a.receipt_no || 1e9) - (b.receipt_no || 1e9)).map(b => [
       rno(b.receipt_no), b.booking_no, STATUS[b.status], evName(b.event_id), b.seva_date || '', b.name, b.gotra, nakKn(b.nakshatra), rashiKn(b.rashi),
       b.family.map(m => [m.name, nakKn(m.nakshatra), rashiKn(m.rashi)].filter(Boolean).join(' ')).join('; '),
@@ -54,7 +57,7 @@ export default function Prints() {
     ].map(q).join(','));
     const blob = new Blob(['﻿' + [head.map(q).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `Seva-register-${event ? event.name_kn.replace(/\s+/g, '-') : 'all'}.csv`; a.click();
+    a.download = `Seva-register-${event ? event.name_kn.replace(/\s+/g, '-') : day || 'all'}.csv`; a.click();
   }
 
   return (
@@ -62,7 +65,7 @@ export default function Prints() {
       <div className="noprint" style={{ display: 'grid', gap: 12 }}>
         <h1>ಸಂಕಲ್ಪ ಪಟ್ಟಿ · ಲೇಬಲ್ · Excel</h1>
         <div className="tools">
-          <EventSelect value={ev} onChange={setEv} />
+          <Filter ev={ev} setEv={setEv} day={day} setDay={setDay} />
           <div className="tabs" role="group" aria-label="ಯಾವುದು">
             <button aria-pressed={view === 'sankalpa'} onClick={() => setView('sankalpa')}>ಸಂಕಲ್ಪ ಪಟ್ಟಿ</button>
             <button aria-pressed={view === 'labels'} onClick={() => setView('labels')}>ಪ್ರಸಾದ ವಿಳಾಸ ಲೇಬಲ್</button>
@@ -85,7 +88,7 @@ export default function Prints() {
 
       {view === 'sankalpa' ? (
         <div className="sheet" style={{ fontSize: size }}>
-          <div className="sh"><h2>{settings.temple_name}</h2><div>{event ? `${event.name_kn}${event.event_date ? ' · ' + fmtDate(event.event_date) : ''}` : 'ಎಲ್ಲ ಉತ್ಸವಗಳು'} — ಸಂಕಲ್ಪ ಪಟ್ಟಿ</div><small className="mut">{live.length} ಕುಟುಂಬ · {people} ಹೆಸರು</small></div>
+          <div className="sh"><h2>{settings.temple_name}</h2><div>{title} — ಸಂಕಲ್ಪ ಪಟ್ಟಿ</div><small className="mut">{live.length} ಕುಟುಂಬ · {people} ಹೆಸರು</small></div>
           {!groups.length && <p className="mut">ಇನ್ನೂ ದೃಢಪಡಿಸಿದ ಸೇವೆಗಳಿಲ್ಲ.</p>}
           {groups.map(([seva, list]) => {
             let n = 0;

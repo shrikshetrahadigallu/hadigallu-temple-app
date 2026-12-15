@@ -31,9 +31,29 @@ export function EventSelect({ value, onChange, all = true }: { value: string; on
   );
 }
 
-export async function fetchBookings(ev: string): Promise<Booking[]> {
+export function useDayChoice() {
+  const [day, setDay] = useState<string>(() => sessionStorage.getItem('office_day') ?? todayIso());
+  useEffect(() => { try { sessionStorage.setItem('office_day', day); } catch { /* ignore */ } }, [day]);
+  return [day, setDay] as const;
+}
+
+/** Event dropdown when events are on in Settings, otherwise a date box ('' = all dates). */
+export function Filter({ ev, setEv, day, setDay }: { ev: string; setEv: (v: string) => void; day: string; setDay: (v: string) => void }) {
+  const { settings } = useOffice();
+  if (settings.use_events) return <EventSelect value={ev} onChange={setEv} />;
+  return (
+    <div className="btns" style={{ flex: 1, minWidth: 200 }}>
+      <input className="in" type="date" value={day} onChange={e => setDay(e.target.value)} aria-label="ಸೇವೆಯ ದಿನಾಂಕ" style={{ maxWidth: 200 }} />
+      <button className={'btn sm ' + (day === todayIso() ? '' : 'ghost')} onClick={() => setDay(todayIso())}>ಇಂದು</button>
+      <button className={'btn sm ' + (day === '' ? '' : 'ghost')} onClick={() => setDay('')}>ಎಲ್ಲ ದಿನಗಳು</button>
+    </div>
+  );
+}
+
+export async function fetchBookings(ev: string, day = ''): Promise<Booking[]> {
   let q = sb.from('bookings').select('*').order('created_at', { ascending: false }).limit(2000);
   if (ev !== 'all') q = q.eq('event_id', Number(ev));
+  if (day) q = q.eq('seva_date', day);
   const { data, error } = await q;
   if (error) throw error;
   return data as Booking[];
@@ -42,9 +62,11 @@ export async function fetchBookings(ev: string): Promise<Booking[]> {
 type Tab = 'pending' | 'confirmed' | 'cancelled' | 'all';
 
 export default function Register() {
-  const { events } = useOffice();
+  const { events, settings } = useOffice();
+  const useEv = settings.use_events;
   const nav = useNavigate();
   const [ev, setEv] = useEventChoice();
+  const [day, setDay] = useDayChoice();
   const [rows, setRows] = useState<Booking[]>([]);
   const [tab, setTab] = useState<Tab>('pending');
   const [q, setQ] = useState('');
@@ -55,16 +77,16 @@ export default function Register() {
   const [editing, setEditing] = useState<Booking | null>(null);
 
   const load = useCallback(async () => {
-    try { setRows(await fetchBookings(ev)); setErr(''); } catch (x) { setErr(errMsg(x)); }
+    try { setRows(await fetchBookings(useEv ? ev : 'all', useEv ? '' : day)); setErr(''); } catch (x) { setErr(errMsg(x)); }
     setLoading(false);
-  }, [ev]);
+  }, [ev, day, useEv]);
   useEffect(() => { setLoading(true); load(); }, [load]);
   useEffect(() => {
     const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
     return () => clearInterval(t);
   }, [load]);
 
-  const evName = (id: number) => events.find(e => e.id === id)?.name_kn || '';
+  const evName = (id: number | null) => events.find(e => e.id === id)?.name_kn || '';
   const counts = { pending: 0, confirmed: 0, cancelled: 0, all: rows.length } as Record<Tab, number>;
   rows.forEach(r => counts[r.status]++);
   const ok = rows.filter(r => r.status === 'confirmed');
@@ -85,7 +107,7 @@ export default function Register() {
         <Link className="btn gold" to="/office/new">+ ಕೌಂಟರ್ ಸೇವೆ</Link>
       </div>
       <div className="tools">
-        <EventSelect value={ev} onChange={setEv} />
+        <Filter ev={ev} setEv={setEv} day={day} setDay={setDay} />
         <input className="in" type="search" placeholder="ಹೆಸರು / ಮೊಬೈಲ್ / ರಸೀದಿ / ಬುಕಿಂಗ್ ಸಂ. / UTR" value={q} onChange={e => setQ(e.target.value)} aria-label="ಹುಡುಕಿ" />
         <button className="btn ghost sm" onClick={() => { setLoading(true); load(); }}>↻ Refresh</button>
       </div>
@@ -120,7 +142,7 @@ export default function Register() {
                 <div className="meta">{[nakKn(b.nakshatra), rashiKn(b.rashi), b.gotra && b.gotra + ' ಗೋತ್ರ', b.phone].filter(Boolean).join(' · ')}</div>
                 {b.family.length > 0 && <div className="meta">ಕುಟುಂಬ: {b.family.map(m => m.name).join(', ')}</div>}
                 <div className="meta"><b style={{ color: 'var(--ink)' }}>{itemsText(b.items)}</b>{b.extra ? ` + ಕಾಣಿಕೆ ${inr(b.extra)}` : ''}</div>
-                <div className="meta">{ev === 'all' ? evName(b.event_id) + ' · ' : ''}{b.seva_date ? fmtDate(b.seva_date, false) + ' · ' : ''}{b.booking_no} · {fmtDateTime(b.created_at)}</div>
+                <div className="meta">{(!useEv || ev === 'all') && b.event_id ? evName(b.event_id) + ' · ' : ''}{b.seva_date ? fmtDate(b.seva_date, false) + ' · ' : ''}{b.booking_no} · {fmtDateTime(b.created_at)}</div>
                 {b.note && <div className="meta">ಟಿಪ್ಪಣಿ: {b.note}</div>}
                 {b.cancel_note && <div className="meta" style={{ color: 'var(--red)' }}>ರದ್ದು ಕಾರಣ: {b.cancel_note}</div>}
               </div>

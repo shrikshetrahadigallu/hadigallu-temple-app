@@ -4,13 +4,14 @@ import { sb, errMsg } from '../lib/supabase';
 import { PAY, inr, nakKn, todayIso } from '../lib/data';
 import { useOffice } from './Shell';
 import { EventSelect, useEventChoice } from './Register';
-import { Devotee, DevoteeFields, Qty, SevaPicker, emptyDevotee } from '../components/Fields';
+import { Devotee, DevoteeFields, GroupedSevaPicker, Qty, emptyDevotee } from '../components/Fields';
 
 export default function Counter() {
-  const { events, sevas } = useOffice();
+  const { events, sevas, groups, settings } = useOffice();
+  const useEv = settings.use_events;
   const nav = useNavigate();
   const [evSel, setEvSel] = useEventChoice();
-  const ev = events.find(e => String(e.id) === evSel) || null;
+  const ev = useEv ? events.find(e => String(e.id) === evSel) || null : null;
   const [date, setDate] = useState('');
   const [qty, setQty] = useState<Qty>({});
   const [prices, setPrices] = useState<Record<number, string>>({});
@@ -25,11 +26,11 @@ export default function Counter() {
   const [found, setFound] = useState<Devotee | null>(null);
 
   useEffect(() => {
-    if (!ev && events.length) {
+    if (useEv && !ev && events.length) {
       const t = todayIso();
       setEvSel(String((events.find(e => e.event_date && e.event_date >= t) || events[events.length - 1]).id));
     }
-  }, [ev, events, setEvSel]);
+  }, [useEv, ev, events, setEvSel]);
   useEffect(() => { setDate(ev?.event_date || todayIso()); setQty({}); setPrices({}); }, [ev?.id]);
 
   // Returning devotee: look up by phone.
@@ -42,7 +43,7 @@ export default function Counter() {
     return () => { live = false; };
   }, [d.phone]);
 
-  const evSevas = useMemo(() => (ev ? sevas.filter(s => s.group_id === ev.group_id && s.active) : []), [ev, sevas]);
+  const evSevas = useMemo(() => (useEv ? (ev ? sevas.filter(s => s.group_id === ev.group_id && s.active) : []) : sevas.filter(s => s.active)), [useEv, ev, sevas]);
   const chosen = evSevas.filter(s => qty[s.id]);
   const priceOf = (id: number, p: number) => (p > 0 ? p : Number(prices[id]) || 0);
   const total = chosen.reduce((a, s) => a + priceOf(s.id, s.price) * qty[s.id], 0) + (Number(extra) || 0);
@@ -50,7 +51,7 @@ export default function Counter() {
   async function save() {
     setErr('');
     const miss: string[] = [];
-    if (!ev) miss.push('ಉತ್ಸವ');
+    if (useEv && !ev) miss.push('ಉತ್ಸವ');
     if (!chosen.length && !Number(extra)) miss.push('ಸೇವೆ');
     if (chosen.some(s => !priceOf(s.id, s.price))) miss.push('ಸೇವೆಯ ಮೊತ್ತ');
     if (!d.name.trim()) miss.push('ಹೆಸರು');
@@ -61,7 +62,7 @@ export default function Counter() {
     setBusy(true);
     const { data, error } = await sb.rpc('create_office_booking', {
       p: {
-        event_id: ev!.id, seva_date: date || null,
+        event_id: ev ? ev.id : null, seva_date: date || null,
         items: chosen.map(s => ({ seva_id: s.id, qty: qty[s.id], price: s.price > 0 ? undefined : priceOf(s.id, 0) })),
         extra: Number(extra) || 0, name: d.name.trim(), phone: d.phone, gotra: d.gotra.trim(), nakshatra: d.nakshatra, rashi: d.rashi,
         family: d.family.filter(m => m.name.trim()), address: d.address.trim(), pincode: d.pincode,
@@ -76,9 +77,9 @@ export default function Counter() {
     <main className="wrap narrow page">
       <h1>ಕೌಂಟರ್ ಸೇವೆ — ಹೊಸ ರಸೀದಿ</h1>
       <div className="card">
-        <label className="f"><span>ಉತ್ಸವ</span><EventSelect value={evSel} onChange={setEvSel} all={false} /></label>
+        {useEv && <label className="f"><span>ಉತ್ಸವ</span><EventSelect value={evSel} onChange={setEvSel} all={false} /></label>}
         <label className="f"><span>ಸೇವೆಯ ದಿನಾಂಕ</span><input type="date" value={date} onChange={e => setDate(e.target.value)} style={{ maxWidth: 220 }} /></label>
-        <SevaPicker sevas={evSevas} qty={qty} setQty={setQty} prices={prices} setPrices={setPrices} />
+        <GroupedSevaPicker sevas={evSevas} groups={groups} qty={qty} setQty={setQty} prices={prices} setPrices={setPrices} />
         <label className="f"><span>ಹೆಚ್ಚುವರಿ ಕಾಣಿಕೆ ₹</span><input inputMode="numeric" value={extra} onChange={e => setExtra(e.target.value.replace(/\D/g, '').slice(0, 8))} style={{ maxWidth: 200 }} /></label>
       </div>
 

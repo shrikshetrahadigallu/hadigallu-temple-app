@@ -29,7 +29,7 @@ export default function Receipt() {
   const waText = [
     '🙏 ' + settings.temple_name,
     official ? `ಸೇವಾ ರಸೀದಿ ಸಂ. ${rno(b.receipt_no)}` : `ಬುಕಿಂಗ್ ${b.booking_no}`,
-    `${ev?.name_kn || ''}${b.seva_date ? ' · ' + fmtDate(b.seva_date, false) : ''}`,
+    [ev?.name_kn, b.seva_date && fmtDate(b.seva_date, false)].filter(Boolean).join(' · '),
     `ಸೇವಾರ್ಥಿ: ${b.name}`,
     ...b.items.map(i => `• ${i.name_kn}${i.qty > 1 ? ' × ' + i.qty : ''} – ${inr(i.price * i.qty)}`),
     ...(b.extra ? [`• ಹೆಚ್ಚುವರಿ ಕಾಣಿಕೆ – ${inr(b.extra)}`] : []),
@@ -51,7 +51,7 @@ export default function Receipt() {
         <div className="rb">
           <div className="rn"><span>{official ? `ರಸೀದಿ ಸಂ. ${rno(b.receipt_no)}` : `ಬುಕಿಂಗ್ ${b.booking_no}`}</span><span style={{ fontWeight: 400, fontSize: 14 }}>{fmtDateTime(official ? b.receipt_at : b.created_at)}</span></div>
           <dl>
-            <dt>ಉತ್ಸವ</dt><dd>{ev?.name_kn}</dd>
+            {ev && <><dt>ಉತ್ಸವ</dt><dd>{ev.name_kn}</dd></>}
             {b.seva_date && <><dt>ಸೇವೆಯ ದಿನ</dt><dd>{fmtDate(b.seva_date)}</dd></>}
             <dt>ಸೇವಾರ್ಥಿ</dt><dd>{b.name}</dd>
             {(b.nakshatra || b.rashi) && <><dt>ನಕ್ಷತ್ರ / ರಾಶಿ</dt><dd>{[nakKn(b.nakshatra), rashiKn(b.rashi)].filter(Boolean).join(' / ')}</dd></>}

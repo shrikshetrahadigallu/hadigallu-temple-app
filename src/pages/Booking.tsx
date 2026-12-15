@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
 import { Group, Seva, Settings, TEvent, fmtDate, inr, ls, nakKn, rashiKn, todayIso } from '../lib/data';
-import { Devotee, DevoteeFields, Qty, SevaPicker, UpiQr, emptyDevotee } from '../components/Fields';
+import { Devotee, DevoteeFields, GroupedSevaPicker, Qty, UpiQr, emptyDevotee } from '../components/Fields';
 
-type Done = { booking_no: string; total: number; ev: TEvent; date: string | null; d: Devotee; items: { name: string; price: number; qty: number }[]; utr: string; extra: number };
+type Done = { booking_no: string; total: number; ev: TEvent | null; date: string | null; d: Devotee; items: { name: string; price: number; qty: number }[]; utr: string; extra: number };
 
 export default function Booking() {
   const [st, setSt] = useState<Settings | null>(null);
@@ -47,8 +47,10 @@ export default function Booking() {
 
   useEffect(() => { ls.set('bk_devotee', d); }, [d]);
 
-  const ev = events.find(x => x.id === evId) || null;
-  const evSevas = useMemo(() => (ev ? sevas.filter(s => s.group_id === ev.group_id) : []), [ev, sevas]);
+  const useEv = !!st?.use_events;
+  const ev = useEv ? events.find(x => x.id === evId) || null : null;
+  const evSevas = useMemo(() => (useEv ? (ev ? sevas.filter(s => s.group_id === ev.group_id) : []) : sevas), [useEv, ev, sevas]);
+  const needDate = !useEv || (!!ev && !ev.event_date);
   const chosen = evSevas.filter(s => qty[s.id]);
   const sevaTotal = chosen.reduce((a, s) => a + s.price * qty[s.id], 0);
   const ex = Number(extra) || 0;
@@ -58,8 +60,8 @@ export default function Booking() {
   async function submit() {
     setErr('');
     const miss: string[] = [];
-    if (!ev) miss.push('ಉತ್ಸವ');
-    if (ev && !ev.event_date && !date) miss.push('ಸೇವೆಯ ದಿನಾಂಕ');
+    if (useEv && !ev) miss.push('ಉತ್ಸವ');
+    if (needDate && !date) miss.push('ಸೇವೆಯ ದಿನಾಂಕ');
     if (!chosen.length) miss.push('ಸೇವೆ');
     if (!d.name.trim()) miss.push('ಹೆಸರು');
     if (!/^[6-9]\d{9}$/.test(d.phone)) miss.push('ಸರಿಯಾದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ');
@@ -69,7 +71,7 @@ export default function Booking() {
     setBusy(true);
     try {
       const payload = {
-        event_id: ev!.id, seva_date: ev!.event_date ? null : date,
+        event_id: ev ? ev.id : null, seva_date: needDate ? date : null,
         items: chosen.map(s => ({ seva_id: s.id, qty: qty[s.id] })), extra: ex,
         name: d.name.trim(), phone: d.phone, gotra: d.gotra.trim(), nakshatra: d.nakshatra, rashi: d.rashi,
         family: d.family.filter(m => m.name.trim()), address: d.address.trim(), pincode: d.pincode, utr: utr.trim(), no_post: noPost,
@@ -77,7 +79,7 @@ export default function Booking() {
       const { data, error } = await sb.rpc('create_public_booking', { p: payload });
       if (error) throw error;
       const row = (data as { booking_no: string; total: number }[])[0];
-      setDone({ booking_no: row.booking_no, total: row.total, ev: ev!, date: ev!.event_date || date, d: { ...d, family: payload.family }, items: chosen.map(s => ({ name: s.name_kn, price: s.price, qty: qty[s.id] })), utr: utr.trim(), extra: ex });
+      setDone({ booking_no: row.booking_no, total: row.total, ev, date: ev?.event_date || date, d: { ...d, family: payload.family }, items: chosen.map(s => ({ name: s.name_kn, price: s.price, qty: qty[s.id] })), utr: utr.trim(), extra: ex });
       setQty({}); setExtra(''); setUtr('');
       window.scrollTo({ top: 0 });
     } catch (x) { setErr(errMsg(x)); }
@@ -96,7 +98,7 @@ export default function Booking() {
   if (loadErr) return <>{head}<div className="wrap narrow sec"><p className="err">{loadErr}</p></div></>;
 
   if (done) {
-    const wa = st?.whatsapp ? `https://wa.me/${st.whatsapp}?text=${encodeURIComponent(`🙏 ಸೇವಾ ಬುಕಿಂಗ್ ${done.booking_no}\n${done.ev.name_kn} · ${fmtDate(done.date)}\nಹೆಸರು: ${done.d.name}\nಒಟ್ಟು: ${inr(done.total)}\nUTR: ${done.utr || '—'}\n(ಪಾವತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಲಗತ್ತಿಸಿದ್ದೇನೆ)`)}` : '';
+    const wa = st?.whatsapp ? `https://wa.me/${st.whatsapp}?text=${encodeURIComponent(`🙏 ಸೇವಾ ಬುಕಿಂಗ್ ${done.booking_no}\n${done.ev ? done.ev.name_kn + ' · ' : ''}${fmtDate(done.date)}\nಹೆಸರು: ${done.d.name}\nಒಟ್ಟು: ${inr(done.total)}\nUTR: ${done.utr || '—'}\n(ಪಾವತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಲಗತ್ತಿಸಿದ್ದೇನೆ)`)}` : '';
     return (
       <>{head}
         <div className="wrap narrow sec" style={{ display: 'grid', gap: 14 }}>
@@ -107,7 +109,7 @@ export default function Booking() {
             <div className="rb">
               <div className="rn"><span>ಬುಕಿಂಗ್ ಸಂ. {done.booking_no}</span></div>
               <dl>
-                <dt>ಉತ್ಸವ</dt><dd>{done.ev.name_kn}</dd>
+                {done.ev && <><dt>ಉತ್ಸವ</dt><dd>{done.ev.name_kn}</dd></>}
                 <dt>ಸೇವೆಯ ದಿನ</dt><dd>{fmtDate(done.date)}</dd>
                 <dt>ಹೆಸರು</dt><dd>{done.d.name}</dd>
                 {(done.d.nakshatra || done.d.rashi) && <><dt>ನಕ್ಷತ್ರ / ರಾಶಿ</dt><dd>{[nakKn(done.d.nakshatra), rashiKn(done.d.rashi)].filter(Boolean).join(' / ')}</dd></>}
@@ -133,14 +135,14 @@ export default function Booking() {
     <>
       {head}
       <main className="wrap narrow">
-        {!events.length ? (
+        {useEv && !events.length ? (
           <div className="sec empty">ಈಗ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ತೆರೆದಿಲ್ಲ. ದಯವಿಟ್ಟು ದೇವಸ್ಥಾನವನ್ನು ಸಂಪರ್ಕಿಸಿ{st?.whatsapp ? ` (WhatsApp +${st.whatsapp})` : ''}.</div>
         ) : (
           <>
             <section className="sec">
-              <div className="st"><span className="n">1</span><h2>ಉತ್ಸವ ಮತ್ತು ಸೇವೆ</h2></div>
+              <div className="st"><span className="n">1</span><h2>{useEv ? 'ಉತ್ಸವ ಮತ್ತು ಸೇವೆ' : 'ಸೇವೆ ಮತ್ತು ದಿನಾಂಕ'}</h2></div>
               <div className="card">
-                {events.length > 1 && (
+                {useEv && events.length > 1 && (
                   <div className="evs" role="radiogroup" aria-label="ಉತ್ಸವ">
                     {events.map(x => (
                       <label key={x.id}>
@@ -150,12 +152,12 @@ export default function Booking() {
                     ))}
                   </div>
                 )}
-                {events.length === 1 && ev && <p style={{ margin: 0 }}><b style={{ fontSize: 19 }}>{ev.name_kn}</b><br /><span className="mut">{fmtDate(ev.event_date)}</span></p>}
-                {ev && !ev.event_date && (
+                {useEv && events.length === 1 && ev && <p style={{ margin: 0 }}><b style={{ fontSize: 19 }}>{ev.name_kn}</b><br /><span className="mut">{fmtDate(ev.event_date)}</span></p>}
+                {needDate && (
                   <label className="f"><span>ಸೇವೆಯ ದಿನಾಂಕ *</span><input type="date" min={todayIso()} value={date} onChange={e => setDate(e.target.value)} style={{ maxWidth: 220 }} /></label>
                 )}
                 {ev?.note && <p className="note">{ev.note}</p>}
-                <SevaPicker sevas={evSevas} qty={qty} setQty={setQty} />
+                <GroupedSevaPicker sevas={evSevas} groups={groups} qty={qty} setQty={setQty} />
                 <label className="f"><span>ಹೆಚ್ಚುವರಿ ಕಾಣಿಕೆ ₹ <small>(ಐಚ್ಛಿಕ)</small></span><input inputMode="numeric" value={extra} onChange={e => setExtra(e.target.value.replace(/\D/g, '').slice(0, 7))} style={{ maxWidth: 200 }} /></label>
               </div>
             </section>
@@ -188,7 +190,7 @@ export default function Booking() {
           {st?.whatsapp && <>ಸಂಪರ್ಕ: WhatsApp +{st.whatsapp} · </>}{st?.email} · <Link to="/office">ಕಚೇರಿ</Link>
         </p>
       </main>
-      {events.length > 0 && (
+      {(!useEv || events.length > 0) && (
         <div className="bar"><div className="wrap narrow"><div><small>{chosen.length} ಸೇವೆ</small><br /><b>{inr(total)}</b></div><button className="btn gold" onClick={submit} disabled={busy}>ಬುಕಿಂಗ್ ದೃಢಪಡಿಸಿ</button></div></div>
       )}
     </>
