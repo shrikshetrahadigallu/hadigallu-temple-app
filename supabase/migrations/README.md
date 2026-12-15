@@ -1,1 +1,0 @@
--- optional_events migration was applied directly in Supabase on 2026-12-15; function bodies are the live source.

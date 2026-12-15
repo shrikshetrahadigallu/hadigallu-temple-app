@@ -436,4 +436,4 @@ revoke execute on function public._clean_family(jsonb) from public, anon, authen
 -- ---------- 13. Optional events (Settings → ಉತ್ಸವ ಆಯ್ಕೆ) ----------
 -- Applied as migration "optional_events": settings.use_events (default off), bookings.event_id nullable,
 -- _booking_items / create_public_booking / create_office_booking accept bookings without an event.
--- See supabase/migrations/optional_events.sql for the full function bodies.
+-- The updated function bodies live in the Supabase project (Database → Functions).
