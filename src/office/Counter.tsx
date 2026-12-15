@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
-import { PAY, inr, nakKn, todayIso } from '../lib/data';
+import { PAY, inr, todayIso } from '../lib/data';
 import { useOffice } from './Shell';
 import { EventSelect, useEventChoice } from './Register';
 import { Devotee, DevoteeFields, GroupedSevaPicker, Qty, emptyDevotee } from '../components/Fields';
@@ -87,13 +87,7 @@ export default function Counter() {
         <label className="f"><span>ಹೆಚ್ಚುವರಿ ಕಾಣಿಕೆ ₹</span><input inputMode="numeric" value={extra} onChange={e => setExtra(e.target.value.replace(/\D/g, '').slice(0, 8))} style={{ maxWidth: 200 }} /></label>
       </div>
 
-      {found && (found.name !== d.name || found.address !== d.address) && (
-        <p className="ok" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          ಹಿಂದೆ ಬಂದವರು: <b>{found.name}</b> {nakKn(found.nakshatra)}
-          <button className="btn sm" onClick={() => setD({ ...found, phone: d.phone, family: found.family || [] })}>ವಿವರ ತುಂಬಿಸಿ</button>
-        </p>
-      )}
-      <DevoteeFields d={d} set={setD} office />
+      <DevoteeFields d={d} set={setD} office lookup />
 
       <div className="card">
         <div className="f"><span>ಪಾವತಿ ವಿಧಾನ</span>

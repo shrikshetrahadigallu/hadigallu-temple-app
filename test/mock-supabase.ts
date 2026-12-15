@@ -16,7 +16,12 @@ const db: Record<string, any[]> = {
     { id: 2, group_id: 1, name_kn: 'ಕುಂಭ ಸಂಕ್ರಮಣ', event_date: '2027-02-13', booking_open: true, note: '' },
     { id: 3, group_id: 3, name_kn: 'ಹೋಮ · ದೀಪ ನಮಸ್ಕಾರ (ದಿನಾಂಕ ಆಯ್ಕೆ)', event_date: null, booking_open: false, note: '' },
   ],
-  profiles: [{ id: 'u1', full_name: 'ಶ್ರೀಹರಿ', email: 'admin@example.com', role: 'admin', active: true, created_at: now }, { id: 'u2', full_name: '', email: 'office@example.com', role: 'staff', active: false, created_at: now }],
+  profiles: [{ id: 'u1', full_name: 'ಶ್ರೀಹರಿ', email: 'admin@example.com', role: 'admin', active: true, perms: [], created_at: now }, { id: 'u2', full_name: 'ಗಣೇಶ', email: 'office@example.com', role: 'staff', active: true, perms: ['counter', 'register'], created_at: now }],
+  devotees: [
+    { name: 'ರಾಮಚಂದ್ರ ಭಟ್', phone: '9876543210', gotra: 'ಕಾಶ್ಯಪ', nakshatra: 'Rohini', rashi: 'Vrishabha', family: [{ name: 'ಲಕ್ಷ್ಮಿ', nakshatra: 'Anuradha', rashi: 'Vrischika' }], address: 'ಮನೆ 12, ಹಾದಿಗಲ್ಲು, ತೀರ್ಥಹಳ್ಳಿ', pincode: '577422' },
+    { name: 'ರಾಮಕೃಷ್ಣ ಹೆಗಡೆ', phone: '9845098450', gotra: '', nakshatra: 'Magha', rashi: 'Simha', family: [], address: 'ಸಾಗರ ರಸ್ತೆ, ಶಿವಮೊಗ್ಗ', pincode: '577201' },
+    { name: 'ಸುಬ್ರಹ್ಮಣ್ಯ ಹೆಗಡೆ', phone: '9845012345', gotra: 'ಭಾರದ್ವಾಜ', nakshatra: 'Magha', rashi: 'Simha', family: [], address: 'ಸಾಗರ ರಸ್ತೆ, ಶಿವಮೊಗ್ಗ', pincode: '577201' },
+  ],
   bookings: [
     { id: 'b1', booking_no: 'HDG-261215-A1B2C', event_id: 1, seva_date: '2027-01-15', devotee_id: null, name: 'ರಾಮಚಂದ್ರ ಭಟ್', phone: '9876543210', gotra: 'ಕಾಶ್ಯಪ', nakshatra: 'Rohini', rashi: 'Vrishabha', family: [{ name: 'ಲಕ್ಷ್ಮಿ', nakshatra: 'Anuradha', rashi: 'Vrischika' }], address: 'ಮನೆ 12, ಹಾದಿಗಲ್ಲು, ತೀರ್ಥಹಳ್ಳಿ', pincode: '577422', items: [{ seva_id: 1, name_kn: 'ಶ್ರೀ ಭೂತರಾಜರ ಪೂಜೆ', name_en: '', price: 251, qty: 1 }, { seva_id: 3, name_kn: 'ಅನ್ನ ಸಂತರ್ಪಣೆ ಕಾಣಿಕೆ', name_en: '', price: 1001, qty: 1 }], seva_total: 1252, extra: 0, total: 1252, source: 'online', pay_mode: 'upi', utr: '412345678901', status: 'pending', receipt_no: null, receipt_at: null, prasada: 'post', note: '', cancel_note: '', created_at: now },
     { id: 'b2', booking_no: 'HDG-261214-Z9Y8X', event_id: 1, seva_date: '2027-01-15', devotee_id: null, name: 'ಸುಬ್ರಹ್ಮಣ್ಯ ಹೆಗಡೆ', phone: '9845012345', gotra: 'ಭಾರದ್ವಾಜ', nakshatra: 'Magha', rashi: 'Simha', family: [], address: 'ಸಾಗರ ರಸ್ತೆ, ಶಿವಮೊಗ್ಗ', pincode: '577201', items: [{ seva_id: 2, name_kn: 'ಸಂಕಲ್ಪ ಸಹಿತ ಶ್ರೀ ಭೂತರಾಜರ ಪೂಜೆ', name_en: '', price: 501, qty: 1 }], seva_total: 501, extra: 100, total: 601, source: 'online', pay_mode: 'upi', utr: '411122233344', status: 'confirmed', receipt_no: 1, receipt_at: now, prasada: 'post', note: '', cancel_note: '', created_at: now },
@@ -32,6 +37,8 @@ class Q {
   gt(k: string, v: any) { this.filters.push(r => r[k] > v); return this; }
   in(k: string, vs: any[]) { this.filters.push(r => vs.includes(r[k])); return this; }
   or() { return this; }
+  like(k: string, v: string) { const t = v.replace(/%/g, ''); this.filters.push(r => String(r[k] || '').includes(t)); return this; }
+  ilike(k: string, v: string) { const t = v.replace(/%/g, '').toLowerCase(); this.filters.push(r => String(r[k] || '').toLowerCase().includes(t)); return this; }
   order(k: string, o?: any) { const asc = o?.ascending !== false; this.rows = [...this.rows].sort((a, b) => ((a[k] ?? '') > (b[k] ?? '') ? 1 : -1) * (asc ? 1 : -1)); return this; }
   limit() { return this; }
   single() { this.one = 1; return this; }
@@ -46,7 +53,7 @@ class Q {
     return Promise.resolve({ data, error: this.one === 1 && !r[0] ? { message: 'not found' } : null }).then(res);
   }
 }
-const session = { user: { id: 'u1', email: 'admin@example.com' } };
+const session = { user: { id: (window as any).__uid || 'u1', email: 'admin@example.com' } };
 export const configured = true;
 export const sb: any = {
   from: (t: string) => new Q(t),
@@ -57,7 +64,7 @@ export const sb: any = {
     return { data: 'b2', error: null };
   },
   auth: {
-    getSession: async () => ({ data: { session: (window as any).__loggedIn ? session : null } }),
+    getSession: async () => ({ data: { session: (window as any).__loggedIn ? { user: { id: (window as any).__uid || 'u1', email: 'x' } } : null } }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
     signInWithPassword: async () => ({ error: null }), signOut: async () => ({}),
   },

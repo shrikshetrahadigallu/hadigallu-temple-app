@@ -5,7 +5,7 @@ import { sb, errMsg } from '../lib/supabase';
 import { Group, Profile, Seva, Settings, TEvent } from '../lib/data';
 
 type Ctx = {
-  profile: Profile; isAdmin: boolean; settings: Settings; groups: Group[]; sevas: Seva[]; events: TEvent[];
+  profile: Profile; isAdmin: boolean; can: (p: string) => boolean; settings: Settings; groups: Group[]; sevas: Seva[]; events: TEvent[];
   reload: () => Promise<void>;
 };
 const C = createContext<Ctx | null>(null);
@@ -42,7 +42,8 @@ export default function Shell() {
         sb.from('events').select('*').order('event_date', { ascending: true, nullsFirst: true }),
       ]);
       for (const r of [a, b, c, d]) if (r.error) throw r.error;
-      setCtx({ profile: prof, isAdmin: prof.role === 'admin', settings: a.data as Settings, groups: b.data as Group[], sevas: c.data as Seva[], events: d.data as TEvent[], reload: load });
+      const isAdmin = prof.role === 'admin';
+      setCtx({ profile: prof, isAdmin, can: (x: string) => isAdmin || (prof.perms || []).includes(x), settings: a.data as Settings, groups: b.data as Group[], sevas: c.data as Seva[], events: d.data as TEvent[], reload: load });
     } catch (x) { setErr(errMsg(x)); }
   }, [session]);
 
@@ -60,7 +61,22 @@ export default function Shell() {
   if (err) return <div className="wrap narrow page"><p className="err">{err}</p><div className="btns"><button className="btn" onClick={() => { setErr(''); load(); }}>ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button><button className="btn ghost" onClick={() => sb.auth.signOut()}>Logout</button></div></div>;
   if (!ctx) return <div className="wrap page"><div className="empty">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</div></div>;
 
-  const nav = [['/office', 'ರಿಜಿಸ್ಟರ್'], ['/office/new', 'ಕೌಂಟರ್ ಸೇವೆ'], ['/office/devotees', 'ಭಕ್ತರು'], ['/office/print', 'ಸಂಕಲ್ಪ · ಲೇಬಲ್'], ...(ctx.isAdmin ? [['/office/settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್']] : [])];
+  const all: [string, string, boolean][] = [
+    ['/office', 'ರಿಜಿಸ್ಟರ್', ctx.can('register') || ctx.can('confirm')],
+    ['/office/new', 'ಕೌಂಟರ್ ಸೇವೆ', ctx.can('counter')],
+    ['/office/devotees', 'ಭಕ್ತರು', ctx.can('devotees')],
+    ['/office/print', 'ಸಂಕಲ್ಪ · ಲೇಬಲ್', ctx.can('prints')],
+    ['/office/settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', ctx.isAdmin],
+  ];
+  const nav = all.filter(x => x[2]);
+  // Page guard: a page this login may not use → send to the first allowed page.
+  const path = loc.pathname.replace(/\/$/, '') || '/office';
+  const hit = all.find(x => x[0] === path);
+  const receiptOk = path.startsWith('/office/receipt/');
+  if (!receiptOk && hit && !hit[2]) {
+    if (!nav.length) return <div className="wrap narrow page"><h1>ಯಾವ ಕೆಲಸಕ್ಕೂ ಅನುಮತಿ ಇಲ್ಲ</h1><p>Admin ಗೆ ತಿಳಿಸಿ.</p><div><button className="btn ghost" onClick={() => sb.auth.signOut()}>Logout</button></div></div>;
+    return <Navigate to={nav[0][0]} replace />;
+  }
   return (
     <C.Provider value={ctx}>
       <header className="top">

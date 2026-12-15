@@ -190,3 +190,11 @@ a{color:var(--navy2)}
   .lab{border-color:#ccc}
 }
 @media print{ body.a5 { } }
+
+/* returning-devotee suggestions */
+.sug{position:relative}
+.sug>label{font-weight:600;font-size:14.5px}
+.sugl{position:absolute;left:0;right:0;top:100%;z-index:30;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1.5px solid var(--gold);border-radius:12px;box-shadow:0 10px 28px rgba(10,18,34,.18);max-height:340px;overflow-y:auto}
+.sugl li{padding:9px 12px;border-radius:9px;cursor:pointer;display:block;line-height:1.35}
+.sugl li small{display:block;color:#6b6250;font-size:13px}
+.sugl li:hover,.sugl li.hi{background:#fbf3dc}

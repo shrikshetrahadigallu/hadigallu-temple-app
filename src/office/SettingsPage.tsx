@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
-import { Profile, Seva, Settings, TEvent, rno } from '../lib/data';
+import { DEFAULT_PERMS, PERMS, Profile, Seva, Settings, TEvent, rno } from '../lib/data';
 import { useOffice } from './Shell';
 
 function Msg({ m }: { m: { ok?: string; err?: string } }) {
@@ -214,13 +214,14 @@ function StaffCard() {
       <h2>ಸಿಬ್ಬಂದಿ ಖಾತೆಗಳು</h2>
       <p className="note">ಹೊಸ ಸಿಬ್ಬಂದಿಯನ್ನು ಕೆಳಗಿನ "ಹೊಸ ಸಿಬ್ಬಂದಿ ಸೇರಿಸಿ" ಭಾಗದಲ್ಲಿ ಸೇರಿಸಿ — ಅವರು ಕೂಡಲೇ ಆ ಇಮೇಲ್, ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್ ಆಗಬಹುದು. "ಚಾಲೂ" ತೆಗೆದರೆ ಅವರ ಪ್ರವೇಶ ನಿಲ್ಲುತ್ತದೆ. ಸಿಬ್ಬಂದಿಗೆ ಸೆಟ್ಟಿಂಗ್ಸ್ ಕಾಣುವುದಿಲ್ಲ.</p>      <div className="scroll">
         <table className="tbl">
-          <thead><tr><th>ಹೆಸರು</th><th>ಇಮೇಲ್</th><th>ಪಾತ್ರ</th><th>ಚಾಲೂ</th><th></th></tr></thead>
+          <thead><tr><th>ಹೆಸರು</th><th>ಇಮೇಲ್</th><th>ಪಾತ್ರ</th><th>ಚಾಲೂ</th><th>ಅನುಮತಿಗಳು</th><th></th></tr></thead>
           <tbody>{list.map(p => (
             <tr key={p.id}>
               <td><NameInput p={p} onSave={n => upd(p, { full_name: n })} /></td>
               <td><small>{p.email}</small></td>
               <td><select className="in" style={{ minHeight: 38, width: 'auto' }} value={p.role} disabled={p.id === profile.id} onChange={e => upd(p, { role: e.target.value as Profile['role'] })}><option value="staff">ಸಿಬ್ಬಂದಿ</option><option value="admin">Admin</option></select></td>
               <td><input type="checkbox" style={{ width: 20, height: 20 }} checked={p.active} disabled={p.id === profile.id} onChange={e => upd(p, { active: e.target.checked })} aria-label="ಚಾಲೂ" /></td>
+              <td>{p.role === 'admin' ? <small className="mut">ಎಲ್ಲ ಕೆಲಸ</small> : <PermBoxes value={p.perms || []} onChange={v => upd(p, { perms: v })} />}</td>
               <td>{p.id !== profile.id && <button className="btn sm ghost" onClick={() => setPw(p)}>ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ</button>}</td>
             </tr>
           ))}</tbody>
@@ -255,7 +256,7 @@ function genPass() {
 }
 
 function AddStaff({ onDone }: { onDone: () => void }) {
-  const blank = { full_name: '', email: '', password: '', role: 'staff' };
+  const blank = { full_name: '', email: '', password: '', role: 'staff', perms: DEFAULT_PERMS };
   const [v, setV] = useState(blank);
   const [m, setM] = useState<{ ok?: string; err?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -275,6 +276,7 @@ function AddStaff({ onDone }: { onDone: () => void }) {
         </label>
         <label className="f"><span>ಪಾತ್ರ</span><select value={v.role} onChange={e => setV({ ...v, role: e.target.value })}><option value="staff">ಸಿಬ್ಬಂದಿ</option><option value="admin">Admin</option></select></label>
       </div>
+      {v.role === 'staff' && <div className="f"><span>ಅನುಮತಿಗಳು <small>— ಏನೇನು ಮಾಡಬಹುದು</small></span><PermBoxes value={v.perms} onChange={perms => setV({ ...v, perms })} /></div>}
       <Msg m={m} />
       <div><button className="btn" disabled={busy} onClick={async () => {
         setBusy(true); setM({});
@@ -307,6 +309,18 @@ function PasswordDialog({ p, onClose }: { p: Profile; onClose: () => void }) {
           <button className="btn ghost" onClick={onClose}>ಮುಚ್ಚಿ</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function PermBoxes({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <div style={{ display: 'grid', gap: 2, minWidth: 220 }}>
+      {PERMS.map(([k, label]) => (
+        <label key={k} className="chk" style={{ fontSize: 14, minHeight: 30 }}>
+          <input type="checkbox" checked={value.includes(k)} onChange={e => onChange(e.target.checked ? [...value, k] : value.filter(x => x !== k))} />{label}
+        </label>
+      ))}
     </div>
   );
 }

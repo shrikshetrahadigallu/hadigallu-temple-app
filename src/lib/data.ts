@@ -14,7 +14,18 @@ export type Booking = {
   status: 'pending' | 'confirmed' | 'cancelled'; receipt_no: number | null; receipt_at: string | null;
   prasada: 'post' | 'sent' | 'none'; note: string; cancel_note: string; created_at: string;
 };
-export type Profile = { id: string; full_name: string; email: string | null; role: 'admin' | 'staff'; active: boolean };
+export type Profile = { id: string; full_name: string; email: string | null; role: 'admin' | 'staff'; active: boolean; perms: string[] };
+/** Staff permissions (admin always has all). Keys match the database's has_perm(). */
+export const PERMS: [string, string][] = [
+  ['counter', 'ಕೌಂಟರ್ ರಸೀದಿ ನೀಡುವುದು'],
+  ['register', 'ರಿಜಿಸ್ಟರ್ ನೋಡುವುದು'],
+  ['confirm', 'ಆನ್‌ಲೈನ್ ಪಾವತಿ ದೃಢೀಕರಿಸಿ ರಸೀದಿ'],
+  ['edit', 'ಬುಕಿಂಗ್ ವಿವರ ತಿದ್ದುವುದು'],
+  ['cancel', 'ಬುಕಿಂಗ್ ರದ್ದು ಮಾಡುವುದು'],
+  ['devotees', 'ಭಕ್ತರ ಪಟ್ಟಿ ನೋಡುವುದು/ತಿದ್ದುವುದು'],
+  ['prints', 'ಸಂಕಲ್ಪ ಪಟ್ಟಿ · ಲೇಬಲ್'],
+];
+export const DEFAULT_PERMS = ['counter', 'register', 'confirm', 'prints', 'devotees'];
 
 /** [stored English key, Kannada label] — same keys as the old seva register */
 export const NAK: [string, string][] = [["Ashwini","ಅಶ್ವಿನಿ"],["Bharani","ಭರಣಿ"],["Krittika","ಕೃತ್ತಿಕಾ"],["Rohini","ರೋಹಿಣಿ"],["Mrigashira","ಮೃಗಶಿರಾ"],["Ardra","ಆರ್ದ್ರಾ"],["Punarvasu","ಪುನರ್ವಸು"],["Pushya","ಪುಷ್ಯ"],["Ashlesha","ಆಶ್ಲೇಷ"],["Magha","ಮಘಾ"],["Purva Phalguni","ಪೂರ್ವ ಫಲ್ಗುಣಿ (ಹುಬ್ಬ)"],["Uttara Phalguni","ಉತ್ತರ ಫಲ್ಗುಣಿ (ಉತ್ತರೆ)"],["Hasta","ಹಸ್ತ"],["Chitra","ಚಿತ್ತಾ"],["Swati","ಸ್ವಾತಿ"],["Vishakha","ವಿಶಾಖ"],["Anuradha","ಅನುರಾಧ"],["Jyeshtha","ಜ್ಯೇಷ್ಠ"],["Moola","ಮೂಲ"],["Purvashadha","ಪೂರ್ವಾಷಾಢ"],["Uttarashadha","ಉತ್ತರಾಷಾಢ"],["Shravana","ಶ್ರವಣ"],["Dhanishtha","ಧನಿಷ್ಠ"],["Shatabhisha","ಶತಭಿಷ"],["Purva Bhadrapada","ಪೂರ್ವಾಭಾದ್ರ"],["Uttara Bhadrapada","ಉತ್ತರಾಭಾದ್ರ"],["Revati","ರೇವತಿ"]];

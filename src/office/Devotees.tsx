@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
 import { Member, nakKn, rashiKn } from '../lib/data';
 import { Devotee, DevoteeFields } from '../components/Fields';
+import { useOffice } from './Shell';
 
 type Row = Devotee & { id: string; updated_at: string };
 
 export default function Devotees() {
+  const { can } = useOffice();
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState('');
   const [show, setShow] = useState<'all' | 'noaddr' | 'nophone'>('all');
@@ -61,7 +63,7 @@ export default function Devotees() {
               <div />
               <div className="acts">
                 <button className="btn ghost sm" onClick={() => setEditing(r)}>ವಿವರ ತಿದ್ದಿ</button>
-                {r.phone && <Link className="btn sm" to={`/office/new?phone=${r.phone}`}>+ ಕೌಂಟರ್ ಸೇವೆ</Link>}
+                {r.phone && can('counter') && <Link className="btn sm" to={`/office/new?phone=${r.phone}`}>+ ಕೌಂಟರ್ ಸೇವೆ</Link>}
               </div>
             </article>
           ))}

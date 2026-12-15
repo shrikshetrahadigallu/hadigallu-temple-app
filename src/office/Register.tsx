@@ -62,7 +62,7 @@ export async function fetchBookings(ev: string, day = ''): Promise<Booking[]> {
 type Tab = 'pending' | 'confirmed' | 'cancelled' | 'all';
 
 export default function Register() {
-  const { events, settings } = useOffice();
+  const { events, settings, can } = useOffice();
   const useEv = settings.use_events;
   const nav = useNavigate();
   const [ev, setEv] = useEventChoice();
@@ -148,11 +148,11 @@ export default function Register() {
               </div>
               <div className="amt">{inr(b.total)}<div className="meta" style={{ fontWeight: 400 }}>{PAY[b.pay_mode]}{b.utr ? ' · ' + b.utr : ''}</div></div>
               <div className="acts">
-                {b.status === 'pending' && <button className="btn green sm" onClick={() => setConfirming(b)}>✓ ಪಾವತಿ ಬಂದಿದೆ — ರಸೀದಿ ನೀಡಿ</button>}
+                {b.status === 'pending' && can('confirm') && <button className="btn green sm" onClick={() => setConfirming(b)}>✓ ಪಾವತಿ ಬಂದಿದೆ — ರಸೀದಿ ನೀಡಿ</button>}
                 {b.status !== 'pending' && <Link className="btn sm" to={`/office/receipt/${b.id}`}>ರಸೀದಿ</Link>}
-                {b.status === 'confirmed' && b.prasada !== 'none' && <button className="btn ghost sm" onClick={() => togglePrasada(b)}>{b.prasada === 'sent' ? 'ಪ್ರಸಾದ: ಕಳುಹಿಸಿಲ್ಲ ಎಂದು ಬದಲಿಸಿ' : '✓ ಪ್ರಸಾದ ಕಳುಹಿಸಲಾಗಿದೆ'}</button>}
-                {b.status !== 'cancelled' && <button className="btn ghost sm" onClick={() => setEditing(b)}>ವಿವರ ತಿದ್ದಿ</button>}
-                {b.status !== 'cancelled' && <button className="btn red sm" onClick={() => setCancelling(b)}>ರದ್ದು</button>}
+                {b.status === 'confirmed' && b.prasada !== 'none' && (can('edit') || can('prints')) && <button className="btn ghost sm" onClick={() => togglePrasada(b)}>{b.prasada === 'sent' ? 'ಪ್ರಸಾದ: ಕಳುಹಿಸಿಲ್ಲ ಎಂದು ಬದಲಿಸಿ' : '✓ ಪ್ರಸಾದ ಕಳುಹಿಸಲಾಗಿದೆ'}</button>}
+                {b.status !== 'cancelled' && can('edit') && <button className="btn ghost sm" onClick={() => setEditing(b)}>ವಿವರ ತಿದ್ದಿ</button>}
+                {b.status !== 'cancelled' && can('cancel') && <button className="btn red sm" onClick={() => setCancelling(b)}>ರದ್ದು</button>}
               </div>
             </article>
           ))}

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { sb } from '../lib/supabase';
 import QRCode from 'qrcode';
-import { Group, Member, NAK, RASHI, Seva, inr } from '../lib/data';
+import { Group, Member, NAK, RASHI, Seva, inr, nakKn } from '../lib/data';
 
 export type Devotee = {
   name: string; phone: string; gotra: string; nakshatra: string; rashi: string;
@@ -17,12 +18,30 @@ export function Pick({ list, value, onChange, id, label }: { list: [string, stri
   );
 }
 
-export function DevoteeFields({ d, set, office }: { d: Devotee; set: (d: Devotee) => void; office?: boolean }) {
+export function DevoteeFields({ d, set, office, lookup }: { d: Devotee; set: (d: Devotee) => void; office?: boolean; lookup?: boolean }) {
   const up = (k: keyof Devotee, v: unknown) => set({ ...d, [k]: v });
   const upM = (i: number, k: keyof Member, v: string) => set({ ...d, family: d.family.map((m, j) => (j === i ? { ...m, [k]: v } : m)) });
+  const sug = useSuggest(lookup ? d : null);
+  const pick = (x: Devotee) => { set({ ...x, phone: x.phone || d.phone, family: x.family || [] }); sug.close(); };
+  const suggestProps = (field: 'name' | 'phone') => ({
+    onFocus: () => sug.open(field),
+    onBlur: () => setTimeout(() => sug.closeIf(field), 150),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (sug.field !== field || !sug.list.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); sug.move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sug.move(-1); }
+      else if (e.key === 'Enter' && sug.hi >= 0) { e.preventDefault(); pick(sug.list[sug.hi]); }
+      else if (e.key === 'Escape') sug.close();
+    },
+    'aria-autocomplete': 'list' as const,
+  });
   return (
     <div className="card">
-      <label className="f"><span>ಹೆಸರು *</span><input value={d.name} onChange={e => up('name', e.target.value)} autoComplete="name" maxLength={100} placeholder="ಉದಾ: ರಾಮಚಂದ್ರ ಭಟ್" /></label>
+      <div className="f sug"><label htmlFor="dv-name">ಹೆಸರು *{lookup && <small> — ಹೆಸರು ಅಥವಾ ಮೊಬೈಲ್ ಟೈಪ್ ಮಾಡಿದರೆ ಹಿಂದೆ ಬಂದವರ ವಿವರ ಕಾಣುತ್ತದೆ</small>}</label>
+        <input id="dv-name" value={d.name} onChange={e => up('name', e.target.value)} autoComplete={lookup ? 'off' : 'name'} maxLength={100} placeholder="ಉದಾ: ರಾಮಚಂದ್ರ ಭಟ್"
+          {...(lookup ? suggestProps('name') : {})} />
+        {lookup && sug.field === 'name' && <SugList s={sug} pick={pick} />}
+      </div>
       <div className="row">
         <label className="f"><span>ನಕ್ಷತ್ರ <small>(ಐಚ್ಛಿಕ)</small></span><Pick list={NAK} value={d.nakshatra} onChange={v => up('nakshatra', v)} /></label>
         <label className="f"><span>ರಾಶಿ <small>(ಐಚ್ಛಿಕ)</small></span><Pick list={RASHI} value={d.rashi} onChange={v => up('rashi', v)} /></label>
@@ -43,7 +62,11 @@ export function DevoteeFields({ d, set, office }: { d: Devotee; set: (d: Devotee
         <div><button type="button" className="btn ghost sm" onClick={() => set({ ...d, family: [...d.family, { name: '', nakshatra: '', rashi: '' }] })}>+ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ</button></div>
       </div>
       <div className="row">
-        <label className="f"><span>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ {office ? <small>(ಐಚ್ಛಿಕ)</small> : '*'}</span><input type="tel" inputMode="numeric" maxLength={10} value={d.phone} onChange={e => up('phone', e.target.value.replace(/\D/g, ''))} autoComplete="tel" placeholder="10 ಅಂಕಿ" /></label>
+        <div className="f sug"><label htmlFor="dv-phone">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ {office ? <small>(ಐಚ್ಛಿಕ)</small> : '*'}</label>
+          <input id="dv-phone" type="tel" inputMode="numeric" maxLength={10} value={d.phone} onChange={e => up('phone', e.target.value.replace(/\D/g, ''))} autoComplete={lookup ? 'off' : 'tel'} placeholder="10 ಅಂಕಿ"
+            {...(lookup ? suggestProps('phone') : {})} />
+          {lookup && sug.field === 'phone' && <SugList s={sug} pick={pick} />}
+        </div>
         <label className="f"><span>ಪಿನ್ ಕೋಡ್</span><input inputMode="numeric" maxLength={6} value={d.pincode} onChange={e => up('pincode', e.target.value.replace(/\D/g, ''))} autoComplete="postal-code" /></label>
       </div>
       <label className="f"><span>{office ? 'ವಿಳಾಸ / ಊರು' : 'ಪ್ರಸಾದ ಕಳುಹಿಸಲು ವಿಳಾಸ *'}</span><textarea rows={2} value={d.address} onChange={e => up('address', e.target.value)} autoComplete="street-address" maxLength={500} placeholder="ಮನೆ, ಊರು, ತಾಲ್ಲೂಕು, ಜಿಲ್ಲೆ" /></label>
@@ -130,5 +153,54 @@ export function UpiQr({ upi, payee, amount, note }: { upi: string; payee: string
         <p className="note">ಮೊಬೈಲ್‌ನಲ್ಲಿದ್ದರೆ ಬಟನ್ ಒತ್ತಿ; ಇಲ್ಲದಿದ್ದರೆ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ (PhonePe, GPay, Paytm, BHIM).</p>
       </div>
     </div>
+  );
+}
+
+// ---- Returning-devotee suggestions (office only; reads the devotees table) ----
+type Sug = { field: 'name' | 'phone' | null; list: Devotee[]; hi: number; open: (f: 'name' | 'phone') => void; close: () => void; closeIf: (f: 'name' | 'phone') => void; move: (n: number) => void };
+function useSuggest(d: Devotee | null): Sug {
+  const [field, setField] = useState<'name' | 'phone' | null>(null);
+  const [list, setList] = useState<Devotee[]>([]);
+  const [hi, setHi] = useState(-1);
+  const seq = useRef(0);
+  const q = !d || !field ? '' : field === 'name' ? d.name.trim() : d.phone;
+  useEffect(() => {
+    setHi(-1);
+    const digits = /^\d+$/.test(q);
+    if (!field || (digits ? q.length < 3 : q.length < 2)) { setList([]); return; }
+    const my = ++seq.current;
+    const t = setTimeout(async () => {
+      let r = sb.from('devotees').select('name,phone,gotra,nakshatra,rashi,family,address,pincode').order('name').limit(8);
+      if (digits) r = r.like('phone', `%${q}%`);
+      else r = r.ilike('name', `%${q.replace(/[%_\\]/g, '')}%`);
+      const { data } = await r;
+      if (my !== seq.current) return;
+      const rows = (data || []) as Devotee[];
+      // hide the list once the fields already hold exactly this devotee
+      setList(rows.filter(x => !(d && x.name === d.name && (x.phone || '') === (d.phone || '') && x.address === d.address)));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [field, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  return {
+    field, list, hi,
+    open: f => setField(f),
+    close: () => { setField(null); setList([]); },
+    closeIf: f => setField(cur => (cur === f ? null : cur)),
+    move: n => setHi(h => (list.length ? (h + n + list.length) % list.length : -1)),
+  };
+}
+
+function SugList({ s, pick }: { s: Sug; pick: (d: Devotee) => void }) {
+  if (!s.list.length) return null;
+  return (
+    <ul className="sugl" role="listbox">
+      {s.list.map((x, i) => (
+        <li key={(x.phone || '') + x.name + i} role="option" aria-selected={i === s.hi} className={i === s.hi ? 'hi' : ''}
+          onMouseDown={e => { e.preventDefault(); pick(x); }}>
+          <b>{x.name}</b>{x.phone && <span> · {x.phone}</span>}
+          <small>{[nakKn(x.nakshatra), x.address.split(/[,\n]/).filter(Boolean).slice(-2).join(', ').slice(0, 50)].filter(Boolean).join(' · ')}</small>
+        </li>
+      ))}
+    </ul>
   );
 }
