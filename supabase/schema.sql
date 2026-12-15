@@ -426,3 +426,9 @@ select g.id, e.kn, e.d::date, true from public.seva_groups g join (values
 
 insert into public.events (group_id, name_kn, event_date, booking_open)
 select id, 'ಹೋಮ · ದೀಪ ನಮಸ್ಕಾರ (ದಿನಾಂಕ ಆಯ್ಕೆ)', null, false from public.seva_groups where code = 'daily';
+
+-- ---------- 12. Hardening (applied after Supabase security check) ----------
+alter function public._new_booking_no() set search_path = public;
+alter function public._clean_family(jsonb) set search_path = public;
+revoke execute on function public._new_booking_no() from public, anon, authenticated;
+revoke execute on function public._clean_family(jsonb) from public, anon, authenticated;
