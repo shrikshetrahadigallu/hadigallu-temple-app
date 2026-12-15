@@ -60,7 +60,7 @@ export default function Shell() {
   if (err) return <div className="wrap narrow page"><p className="err">{err}</p><div className="btns"><button className="btn" onClick={() => { setErr(''); load(); }}>ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button><button className="btn ghost" onClick={() => sb.auth.signOut()}>Logout</button></div></div>;
   if (!ctx) return <div className="wrap page"><div className="empty">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</div></div>;
 
-  const nav = [['/office', 'ರಿಜಿಸ್ಟರ್'], ['/office/new', 'ಕೌಂಟರ್ ಸೇವೆ'], ['/office/print', 'ಸಂಕಲ್ಪ · ಲೇಬಲ್'], ...(ctx.isAdmin ? [['/office/settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್']] : [])];
+  const nav = [['/office', 'ರಿಜಿಸ್ಟರ್'], ['/office/new', 'ಕೌಂಟರ್ ಸೇವೆ'], ['/office/devotees', 'ಭಕ್ತರು'], ['/office/print', 'ಸಂಕಲ್ಪ · ಲೇಬಲ್'], ...(ctx.isAdmin ? [['/office/settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್']] : [])];
   return (
     <C.Provider value={ctx}>
       <header className="top">

@@ -11,6 +11,7 @@ import Counter from './office/Counter';
 import Receipt from './office/Receipt';
 import Prints from './office/Prints';
 import SettingsPage from './office/SettingsPage';
+import Devotees from './office/Devotees';
 
 function NotConfigured() {
   return (
@@ -34,6 +35,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="receipt/:id" element={<Receipt />} />
             <Route path="print" element={<Prints />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="devotees" element={<Devotees />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

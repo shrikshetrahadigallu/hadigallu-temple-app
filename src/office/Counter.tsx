@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
 import { PAY, inr, nakKn, todayIso } from '../lib/data';
 import { useOffice } from './Shell';
@@ -16,7 +16,8 @@ export default function Counter() {
   const [qty, setQty] = useState<Qty>({});
   const [prices, setPrices] = useState<Record<number, string>>({});
   const [extra, setExtra] = useState('');
-  const [d, setD] = useState<Devotee>(emptyDevotee());
+  const [params] = useSearchParams();
+  const [d, setD] = useState<Devotee>(() => ({ ...emptyDevotee(), phone: (params.get('phone') || '').replace(/\D/g, '').slice(0, 10) }));
   const [mode, setMode] = useState<'cash' | 'upi' | 'bank'>('cash');
   const [utr, setUtr] = useState('');
   const [post, setPost] = useState(false);
@@ -42,6 +43,9 @@ export default function Counter() {
       .then(({ data }) => { if (live && data) setFound(data as Devotee); });
     return () => { live = false; };
   }, [d.phone]);
+
+  // Came from the devotees page (or typed a known phone) with no name yet: fill the saved details.
+  useEffect(() => { if (found && !d.name.trim()) setD({ ...found, phone: d.phone, family: found.family || [] }); }, [found]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const evSevas = useMemo(() => (useEv ? (ev ? sevas.filter(s => s.group_id === ev.group_id && s.active) : []) : sevas.filter(s => s.active)), [useEv, ev, sevas]);
   const chosen = evSevas.filter(s => qty[s.id]);
