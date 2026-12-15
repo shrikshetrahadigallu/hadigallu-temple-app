@@ -1,0 +1,1 @@
+{"root":["./src/main.tsx","./src/components/Fields.tsx","./src/lib/data.ts","./src/lib/supabase.ts","./src/office/Counter.tsx","./src/office/Devotees.tsx","./src/office/Prints.tsx","./src/office/Receipt.tsx","./src/office/Register.tsx","./src/office/SettingsPage.tsx","./src/office/Shell.tsx","./src/pages/Booking.tsx","./src/pages/Login.tsx"],"version":"5.9.3"}

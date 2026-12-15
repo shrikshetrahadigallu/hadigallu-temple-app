@@ -202,6 +202,7 @@ function StaffCard() {
   const { profile } = useOffice();
   const [list, setList] = useState<Profile[]>([]);
   const [m, setM] = useState({});
+  const [pw, setPw] = useState<Profile | null>(null);
   const load = () => sb.from('profiles').select('*').order('created_at').then(({ data, error }) => (error ? setM({ err: errMsg(error) }) : setList(data as Profile[])));
   useEffect(() => { load(); }, []);
   async function upd(p: Profile, patch: Partial<Profile>) {
@@ -211,21 +212,23 @@ function StaffCard() {
   return (
     <section className="card">
       <h2>ಸಿಬ್ಬಂದಿ ಖಾತೆಗಳು</h2>
-      <p className="note">ಹೊಸ ಸಿಬ್ಬಂದಿ ಸೇರಿಸಲು: Supabase → Authentication → Users → "Add user" → "Create new user" — ಇಮೇಲ್, ಪಾಸ್‌ವರ್ಡ್ ಹಾಕಿ, "Auto Confirm" ಆರಿಸಿ. ಆಮೇಲೆ ಅವರು ಇಲ್ಲಿ ಕಾಣುತ್ತಾರೆ — "ಚಾಲೂ" ಮಾಡಿದ ಮೇಲೆಯೇ ಅವರು ಕೆಲಸ ಮಾಡಬಹುದು. ಸಿಬ್ಬಂದಿಗೆ ಸೆಟ್ಟಿಂಗ್ಸ್ ಕಾಣುವುದಿಲ್ಲ.</p>
-      <div className="scroll">
+      <p className="note">ಹೊಸ ಸಿಬ್ಬಂದಿಯನ್ನು ಕೆಳಗಿನ "ಹೊಸ ಸಿಬ್ಬಂದಿ ಸೇರಿಸಿ" ಭಾಗದಲ್ಲಿ ಸೇರಿಸಿ — ಅವರು ಕೂಡಲೇ ಆ ಇಮೇಲ್, ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್ ಆಗಬಹುದು. "ಚಾಲೂ" ತೆಗೆದರೆ ಅವರ ಪ್ರವೇಶ ನಿಲ್ಲುತ್ತದೆ. ಸಿಬ್ಬಂದಿಗೆ ಸೆಟ್ಟಿಂಗ್ಸ್ ಕಾಣುವುದಿಲ್ಲ.</p>      <div className="scroll">
         <table className="tbl">
-          <thead><tr><th>ಹೆಸರು</th><th>ಇಮೇಲ್</th><th>ಪಾತ್ರ</th><th>ಚಾಲೂ</th></tr></thead>
+          <thead><tr><th>ಹೆಸರು</th><th>ಇಮೇಲ್</th><th>ಪಾತ್ರ</th><th>ಚಾಲೂ</th><th></th></tr></thead>
           <tbody>{list.map(p => (
             <tr key={p.id}>
               <td><NameInput p={p} onSave={n => upd(p, { full_name: n })} /></td>
               <td><small>{p.email}</small></td>
               <td><select className="in" style={{ minHeight: 38, width: 'auto' }} value={p.role} disabled={p.id === profile.id} onChange={e => upd(p, { role: e.target.value as Profile['role'] })}><option value="staff">ಸಿಬ್ಬಂದಿ</option><option value="admin">Admin</option></select></td>
               <td><input type="checkbox" style={{ width: 20, height: 20 }} checked={p.active} disabled={p.id === profile.id} onChange={e => upd(p, { active: e.target.checked })} aria-label="ಚಾಲೂ" /></td>
+              <td>{p.id !== profile.id && <button className="btn sm ghost" onClick={() => setPw(p)}>ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ</button>}</td>
             </tr>
           ))}</tbody>
         </table>
       </div>
       <Msg m={m} />
+      <AddStaff onDone={load} />
+      {pw && <PasswordDialog p={pw} onClose={() => setPw(null)} />}
     </section>
   );
 }
@@ -233,4 +236,77 @@ function StaffCard() {
 function NameInput({ p, onSave }: { p: Profile; onSave: (n: string) => void }) {
   const [v, setV] = useState(p.full_name);
   return <input className="in" style={{ minHeight: 38 }} value={v} placeholder="ಹೆಸರು" onChange={e => setV(e.target.value)} onBlur={() => v !== p.full_name && onSave(v.trim())} aria-label="ಹೆಸರು" />;
+}
+
+/** Calls the staff-admin Edge Function (runs with admin rights on the server). */
+async function staffAdmin(body: Record<string, unknown>): Promise<string | null> {
+  const { data, error } = await sb.functions.invoke('staff-admin', { body });
+  if (!error) return (data as { error?: string })?.error || null;
+  const ctx = (error as { context?: Response }).context;
+  try { const j = await ctx?.json(); if (j?.error) return j.error; } catch { /* ignore */ }
+  return errMsg(error);
+}
+
+function genPass() {
+  const a = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = ''; const r = crypto.getRandomValues(new Uint32Array(10));
+  r.forEach(n => { s += a[n % a.length]; });
+  return s;
+}
+
+function AddStaff({ onDone }: { onDone: () => void }) {
+  const blank = { full_name: '', email: '', password: '', role: 'staff' };
+  const [v, setV] = useState(blank);
+  const [m, setM] = useState<{ ok?: string; err?: string }>({});
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="addstaff" style={{ borderTop: '1px solid #e5dcc3', marginTop: 16, paddingTop: 12 }}>
+      <h3 style={{ margin: '0 0 8px' }}>ಹೊಸ ಸಿಬ್ಬಂದಿ ಸೇರಿಸಿ</h3>
+      <div className="row">
+        <label className="f"><span>ಹೆಸರು</span><input value={v.full_name} onChange={e => setV({ ...v, full_name: e.target.value })} /></label>
+        <label className="f"><span>ಇಮೇಲ್ <small>— ಲಾಗಿನ್‌ಗೆ</small></span><input type="email" inputMode="email" autoComplete="off" value={v.email} onChange={e => setV({ ...v, email: e.target.value })} /></label>
+      </div>
+      <div className="row">
+        <label className="f"><span>ಪಾಸ್‌ವರ್ಡ್ <small>— ಕನಿಷ್ಠ 8 ಅಕ್ಷರ</small></span>
+          <span style={{ display: 'flex', gap: 6 }}>
+            <input type="text" autoComplete="new-password" value={v.password} onChange={e => setV({ ...v, password: e.target.value })} />
+            <button type="button" className="btn sm ghost" onClick={() => setV({ ...v, password: genPass() })}>ರಚಿಸಿ</button>
+          </span>
+        </label>
+        <label className="f"><span>ಪಾತ್ರ</span><select value={v.role} onChange={e => setV({ ...v, role: e.target.value })}><option value="staff">ಸಿಬ್ಬಂದಿ</option><option value="admin">Admin</option></select></label>
+      </div>
+      <Msg m={m} />
+      <div><button className="btn" disabled={busy} onClick={async () => {
+        setBusy(true); setM({});
+        const err = await staffAdmin({ action: 'create', ...v });
+        setBusy(false);
+        if (err) { setM({ err }); return; }
+        setM({ ok: `${v.full_name} ಸೇರಿಸಲಾಗಿದೆ. ಲಾಗಿನ್: ${v.email.trim().toLowerCase()} · ಪಾಸ್‌ವರ್ಡ್: ${v.password} — ಇದನ್ನು ಅವರಿಗೆ ತಿಳಿಸಿ.` });
+        setV(blank); onDone();
+      }}>{busy ? 'ಸೇರಿಸುತ್ತಿದೆ…' : 'ಸೇರಿಸಿ'}</button></div>
+    </div>
+  );
+}
+
+function PasswordDialog({ p, onClose }: { p: Profile; onClose: () => void }) {
+  const [pw, setPw] = useState(genPass());
+  const [m, setM] = useState<{ ok?: string; err?: string }>({});
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="ov" role="dialog" aria-modal="true" aria-label="ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="dlg" style={{ maxWidth: 420 }}>
+        <h2>ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ</h2>
+        <p className="note">{p.full_name || p.email} ಅವರ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್:</p>
+        <label className="f"><span>ಹೊಸ ಪಾಸ್‌ವರ್ಡ್</span><input value={pw} onChange={e => setPw(e.target.value)} /></label>
+        <Msg m={m} />
+        <div style={{ display: 'flex', gap: 8 }}>
+          {!m.ok && <button className="btn" disabled={busy} onClick={async () => {
+            setBusy(true); const err = await staffAdmin({ action: 'set_password', user_id: p.id, password: pw }); setBusy(false);
+            setM(err ? { err } : { ok: `ಬದಲಾಯಿತು. ಹೊಸ ಪಾಸ್‌ವರ್ಡ್: ${pw} — ಅವರಿಗೆ ತಿಳಿಸಿ.` });
+          }}>ಉಳಿಸಿ</button>}
+          <button className="btn ghost" onClick={onClose}>ಮುಚ್ಚಿ</button>
+        </div>
+      </div>
+    </div>
+  );
 }
