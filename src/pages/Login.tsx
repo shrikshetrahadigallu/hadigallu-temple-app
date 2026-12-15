@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
 import { useSession } from '../office/Shell';
 
@@ -8,26 +8,37 @@ export default function Login() {
   const loc = useLocation() as { state?: { from?: string } };
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
+  const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   if (session) return <Navigate to={loc.state?.from || '/office'} replace />;
   return (
-    <>
-      <header className="band"><div className="om" aria-hidden="true">ॐ</div><h1>ಕಚೇರಿ Login</h1><p>ಶ್ರೀ ಅಭಯಲಕ್ಷ್ಮೀನೃಸಿಂಹ ದೇವಸ್ಥಾನ, ಹಾದಿಗಲ್ಲು</p></header>
-      <main className="wrap narrow sec">
-        <form className="card" style={{ maxWidth: 420, margin: '0 auto' }} onSubmit={async e => {
-          e.preventDefault(); setErr(''); setBusy(true);
-          const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw });
-          if (error) setErr(errMsg(error));
-          setBusy(false);
-        }}>
-          <label className="f"><span>ಇಮೇಲ್</span><input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required /></label>
-          <label className="f"><span>ಪಾಸ್‌ವರ್ಡ್</span><input type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>
-          {err && <p className="err" role="alert">{err}</p>}
-          <button className="btn full" disabled={busy}>{busy ? 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Login'}</button>
-          <p className="note">ಹೊಸ ಸಿಬ್ಬಂದಿ ಖಾತೆಯನ್ನು admin Supabase ನಲ್ಲಿ ಸೇರಿಸುತ್ತಾರೆ.</p>
-        </form>
-      </main>
-    </>
+    <div className="lg">
+      <form className="lg-card" onSubmit={async e => {
+        e.preventDefault(); setErr(''); setBusy(true);
+        const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw });
+        if (error) setErr(errMsg(error));
+        setBusy(false);
+      }}>
+        <div className="lg-head">
+          <div className="om" aria-hidden="true">ॐ</div>
+          <h1>ಕಚೇರಿ ಲಾಗಿನ್</h1>
+          <p>ಶ್ರೀ ಅಭಯಲಕ್ಷ್ಮೀನೃಸಿಂಹ ದೇವಸ್ಥಾನ, ಹಾದಿಗಲ್ಲು</p>
+        </div>
+        <div className="lg-body">
+          <label className="f"><span>ಇಮೇಲ್</span><input type="email" inputMode="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required autoFocus /></label>
+          <label className="f"><span>ಪಾಸ್‌ವರ್ಡ್</span>
+            <span className="lg-pw">
+              <input type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required />
+              <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ' : 'ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ'}>{show ? 'ಮರೆಮಾಡಿ' : 'ತೋರಿಸಿ'}</button>
+            </span>
+          </label>
+          {err && <p className="wz-err" role="alert">{err}</p>}
+          <button className="wz-next lg-go" disabled={busy}>{busy ? 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…' : 'ಲಾಗಿನ್ →'}</button>
+          <p className="note" style={{ textAlign: 'center' }}>ಖಾತೆ ಇಲ್ಲವೇ? ದೇವಸ್ಥಾನದ admin ಅವರನ್ನು ಕೇಳಿ.</p>
+        </div>
+      </form>
+      <Link to="/" className="lg-back">← ಭಕ್ತರ ಸೇವಾ ಬುಕಿಂಗ್ ಪುಟ</Link>
+    </div>
   );
 }

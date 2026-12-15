@@ -3,23 +3,15 @@ import { Link } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
 import { Group, Member, NAK, RASHI, Seva, Settings, TEvent, fmtDate, inr, ls, nakKn, rashiKn, todayIso } from '../lib/data';
 import { Devotee, GroupedSevaPicker, Pick, Qty, UpiQr, emptyDevotee } from '../components/Fields';
+import { DateChips, Stepper } from '../components/Wizard';
 
 type Done = { booking_no: string; total: number; ev: TEvent | null; date: string | null; d: Devotee; items: { name: string; price: number; qty: number }[]; utr: string; extra: number; post: boolean };
 type Step = 0 | 1 | 2;
 
 const STEPS = ['ಸೇವೆ', 'ನಿಮ್ಮ ವಿವರ', 'ಪಾವತಿ'];
-const WD = ['ಭಾನು', 'ಸೋಮ', 'ಮಂಗಳ', 'ಬುಧ', 'ಗುರು', 'ಶುಕ್ರ', 'ಶನಿ'];
-const MON = ['ಜನ', 'ಫೆಬ್ರ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿ', 'ಮೇ', 'ಜೂನ್', 'ಜುಲೈ', 'ಆಗ', 'ಸೆಪ್ಟೆಂ', 'ಅಕ್ಟೋ', 'ನವೆಂ', 'ಡಿಸೆಂ'];
 const KANIKE = [101, 251, 501, 1001];
 
-const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-function nextDays(n: number) {
-  const out: { iso: string; d: Date }[] = [];
-  const base = new Date(todayIso() + 'T00:00:00');
-  for (let i = 0; i < n; i++) { const d = new Date(base); d.setDate(base.getDate() + i); out.push({ iso: iso(d), d }); }
-  return out;
-}
-const ss = {
+export const ss = {
   get<T>(k: string, f: T): T { try { const v = sessionStorage.getItem(k); return v ? (JSON.parse(v) as T) : f; } catch { return f; } },
   set(k: string, v: unknown) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } },
   del(k: string) { try { sessionStorage.removeItem(k); } catch { /* ignore */ } },
@@ -46,7 +38,7 @@ export default function Booking() {
   const [shake, setShake] = useState(0);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
-  const topRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     (async () => {
@@ -174,21 +166,7 @@ export default function Booking() {
   return (
     <div className="wz">
       {head}
-      <nav className="wz-steps" aria-label="ಹಂತಗಳು" ref={topRef as unknown as React.RefObject<HTMLElement>}>
-        <ol>
-          {STEPS.map((label, i) => {
-            const state = i < step ? 'done' : i === step ? 'now' : 'todo';
-            return (
-              <li key={label} className={state}>
-                <button type="button" disabled={i >= step} onClick={() => go(i as Step)} aria-current={i === step ? 'step' : undefined}>
-                  <span className="dot">{i < step ? '✓' : i + 1}</span><span className="lb">{label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="wz-prog" aria-hidden="true"><i style={{ width: `${((step + 1) / 3) * 100}%` }} /></div>
-      </nav>
+      <Stepper steps={STEPS} step={step} go={i => go(i as Step)} navRef={topRef} />
 
       <main className="wz-body">
         <div key={step} className="wz-pane">
@@ -278,7 +256,7 @@ export default function Booking() {
       </main>
 
       <div className="wz-bar">
-        <div className="in">
+        <div className="wbi">
           {err && <p key={shake} className="wz-err" role="alert">{err}</p>}
           <div className="row2">
             {step > 0
@@ -294,30 +272,6 @@ export default function Booking() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function DateChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const days = useMemo(() => nextDays(14), []);
-  const inList = days.some(x => x.iso === value);
-  const pickRef = useRef<HTMLInputElement>(null);
-  return (
-    <div className="wz-dates" role="radiogroup" aria-label="ಸೇವೆಯ ದಿನಾಂಕ">
-      {days.map(({ iso: v, d }, i) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} className={'dt' + (value === v ? ' on' : '')} onClick={() => onChange(v)}>
-          <small>{i === 0 ? 'ಇಂದು' : i === 1 ? 'ನಾಳೆ' : WD[d.getDay()]}</small>
-          <b>{d.getDate()}</b>
-          <small>{MON[d.getMonth()]}</small>
-        </button>
-      ))}
-      <label className={'dt more' + (value && !inList ? ' on' : '')}>
-        <small>{value && !inList ? WD[new Date(value + 'T00:00:00').getDay()] : 'ಬೇರೆ'}</small>
-        <b>{value && !inList ? new Date(value + 'T00:00:00').getDate() : '📅'}</b>
-        <small>{value && !inList ? MON[new Date(value + 'T00:00:00').getMonth()] : 'ದಿನ'}</small>
-        <input ref={pickRef} type="date" min={todayIso()} value={value} aria-label="ಬೇರೆ ದಿನ ಆರಿಸಿ" onChange={e => onChange(e.target.value)}
-          onClick={() => { try { pickRef.current?.showPicker(); } catch { /* older browsers open on tap */ } }} />
-      </label>
     </div>
   );
 }

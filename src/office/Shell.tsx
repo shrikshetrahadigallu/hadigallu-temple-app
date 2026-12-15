@@ -61,12 +61,12 @@ export default function Shell() {
   if (err) return <div className="wrap narrow page"><p className="err">{err}</p><div className="btns"><button className="btn" onClick={() => { setErr(''); load(); }}>ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button><button className="btn ghost" onClick={() => sb.auth.signOut()}>Logout</button></div></div>;
   if (!ctx) return <div className="wrap page"><div className="empty">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</div></div>;
 
-  const all: [string, string, boolean][] = [
-    ['/office', 'ರಿಜಿಸ್ಟರ್', ctx.can('register') || ctx.can('confirm')],
-    ['/office/new', 'ಕೌಂಟರ್ ಸೇವೆ', ctx.can('counter')],
-    ['/office/devotees', 'ಭಕ್ತರು', ctx.can('devotees')],
-    ['/office/print', 'ಸಂಕಲ್ಪ · ಲೇಬಲ್', ctx.can('prints')],
-    ['/office/settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', ctx.isAdmin],
+  const all: [string, string, boolean, string][] = [
+    ['/office', 'ರಿಜಿಸ್ಟರ್', ctx.can('register') || ctx.can('confirm'), 'list'],
+    ['/office/new', 'ಕೌಂಟರ್', ctx.can('counter'), 'plus'],
+    ['/office/devotees', 'ಭಕ್ತರು', ctx.can('devotees'), 'people'],
+    ['/office/print', 'ಸಂಕಲ್ಪ', ctx.can('prints'), 'print'],
+    ['/office/settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', ctx.isAdmin, 'gear'],
   ];
   const nav = all.filter(x => x[2]);
   // Page guard: a page this login may not use → send to the first allowed page.
@@ -77,17 +77,63 @@ export default function Shell() {
     if (!nav.length) return <div className="wrap narrow page"><h1>ಯಾವ ಕೆಲಸಕ್ಕೂ ಅನುಮತಿ ಇಲ್ಲ</h1><p>Admin ಗೆ ತಿಳಿಸಿ.</p><div><button className="btn ghost" onClick={() => sb.auth.signOut()}>Logout</button></div></div>;
     return <Navigate to={nav[0][0]} replace />;
   }
+  const inWizard = path === '/office/new';
   return (
     <C.Provider value={ctx}>
-      <header className="top">
-        <div className="wrap">
-          <NavLink to="/office" className="brand">ಶ್ರೀ ಕ್ಷೇತ್ರ ಹಾದಿಗಲ್ಲು · ಕಚೇರಿ</NavLink>
-          <nav>{nav.map(([to, label]) => <NavLink key={to} to={to} end>{label}</NavLink>)}</nav>
-          <span className="who">{ctx.profile.full_name || ctx.profile.email}{ctx.isAdmin ? ' · admin' : ''}</span>
-          <button className="btn ghost sm" style={{ color: '#f5ecd6', borderColor: '#3b5480' }} onClick={() => sb.auth.signOut()}>Logout</button>
-        </div>
-      </header>
-      <Outlet />
+      <div className={'off' + (inWizard ? ' wizmode' : '')}>
+        <header className="otop">
+          <div className="oin">
+            <NavLink to={nav[0]?.[0] || '/office'} className="obrand" end>
+              <span className="om" aria-hidden="true">ॐ</span>
+              <span><b>ಶ್ರೀ ಕ್ಷೇತ್ರ ಹಾದಿಗಲ್ಲು</b><small>ಕಚೇರಿ</small></span>
+            </NavLink>
+            <nav className="onav" aria-label="ಮುಖ್ಯ ಮೆನು">
+              {nav.map(([to, label, , ic]) => <NavLink key={to} to={to} end><Icon n={ic} />{label}</NavLink>)}
+            </nav>
+            <UserMenu name={ctx.profile.full_name || ctx.profile.email || ''} admin={ctx.isAdmin} />
+          </div>
+        </header>
+        <div className="obody"><Outlet /></div>
+        {nav.length > 1 && (
+          <nav className="otabs" aria-label="ಮುಖ್ಯ ಮೆನು">
+            {nav.map(([to, label, , ic]) => <NavLink key={to} to={to} end><Icon n={ic} /><span>{label}</span></NavLink>)}
+          </nav>
+        )}
+      </div>
     </C.Provider>
   );
+}
+
+function UserMenu({ name, admin }: { name: string; admin: boolean }) {
+  const [open, setOpen] = useState(false);
+  const initials = name.trim().split(/\s+/).map(w => [...w][0] || '').slice(0, 2).join('').toUpperCase() || '?';
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, [open]);
+  return (
+    <div className="umenu" onClick={e => e.stopPropagation()}>
+      <button type="button" className="av" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} title={name}>{initials}</button>
+      {open && (
+        <div className="pop" role="menu">
+          <div className="who"><b>{name}</b><small>{admin ? 'Admin' : 'ಸಿಬ್ಬಂದಿ'}</small></div>
+          <a role="menuitem" href="/" target="_blank" rel="noopener">ಭಕ್ತರ ಬುಕಿಂಗ್ ಪುಟ ↗</a>
+          <button role="menuitem" type="button" onClick={() => sb.auth.signOut()}>Logout</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const ICONS: Record<string, string> = {
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  plus: 'M12 5v14M5 12h14',
+  people: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M22 19v-1a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8',
+  print: 'M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+};
+function Icon({ n }: { n: string }) {
+  return <svg className="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[n]} /></svg>;
 }
