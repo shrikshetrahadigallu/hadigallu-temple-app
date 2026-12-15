@@ -56,27 +56,35 @@ export function SevaPicker({ sevas, qty, setQty, prices, setPrices }: {
   sevas: Seva[]; qty: Qty; setQty: (q: Qty) => void; prices?: Record<number, string>; setPrices?: (p: Record<number, string>) => void;
 }) {
   if (!sevas.length) return <div className="empty">ಈ ಉತ್ಸವಕ್ಕೆ ಸೇವೆಗಳಿಲ್ಲ.</div>;
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   return (
     <div className="sv">
       {sevas.map(s => {
         const q = qty[s.id] || 0;
         const open = s.price === 0;
+        const toggle = () => setQty({ ...qty, [s.id]: q ? 0 : 1 });
         return (
-          <div key={s.id} className={'svr' + (q ? ' on' : '')}>
-            <div>
-              <b>{s.name_kn}</b>
+          <div key={s.id} className={'svr' + (q ? ' on' : '')} role="checkbox" aria-checked={q > 0} tabIndex={0}
+            onClick={toggle} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } }}>
+            <div className="svl">
+              <span className="tick" aria-hidden="true">{q ? '✓' : ''}</span>
               <div>
-                {open && setPrices
-                  ? <input className="in" style={{ maxWidth: 150, minHeight: 38, marginTop: 4 }} inputMode="numeric" placeholder="ಮೊತ್ತ ₹" aria-label={`${s.name_kn} ಮೊತ್ತ`}
-                      value={prices?.[s.id] || ''} onChange={e => setPrices({ ...(prices || {}), [s.id]: e.target.value.replace(/\D/g, '') })} />
-                  : <span className="p">{inr(s.price)}</span>}
+                <b>{s.name_kn}</b>
+                <div>
+                  {open && setPrices
+                    ? <input className="in" style={{ maxWidth: 150, minHeight: 38, marginTop: 4 }} inputMode="numeric" placeholder="ಮೊತ್ತ ₹" aria-label={`${s.name_kn} ಮೊತ್ತ`}
+                        onClick={stop} value={prices?.[s.id] || ''} onChange={e => setPrices({ ...(prices || {}), [s.id]: e.target.value.replace(/\D/g, '') })} />
+                    : <span className="p">{inr(s.price)}</span>}
+                </div>
               </div>
             </div>
-            <div className="step">
-              <button type="button" aria-label="ಕಡಿಮೆ" onClick={() => setQty({ ...qty, [s.id]: Math.max(0, q - 1) })}>−</button>
-              <output aria-live="polite">{q}</output>
-              <button type="button" aria-label="ಹೆಚ್ಚು" onClick={() => setQty({ ...qty, [s.id]: Math.min(50, q + 1) })}>+</button>
-            </div>
+            {q > 0 && (
+              <div className="step" onClick={stop} title="ಎಷ್ಟು ಸೇವೆ">
+                <button type="button" aria-label="ಕಡಿಮೆ" onClick={() => setQty({ ...qty, [s.id]: Math.max(0, q - 1) })}>−</button>
+                <output aria-live="polite">{q}</output>
+                <button type="button" aria-label="ಹೆಚ್ಚು" onClick={() => setQty({ ...qty, [s.id]: Math.min(50, q + 1) })}>+</button>
+              </div>
+            )}
           </div>
         );
       })}

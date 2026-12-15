@@ -50,7 +50,11 @@ a{color:var(--navy2)}
 
 /* seva picker */
 .sv{display:grid;gap:8px}
-.svr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.svr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;min-height:64px;user-select:none;-webkit-tap-highlight-color:transparent}
+.svr:hover{border-color:#d8c48f}
+.svl{display:flex;gap:12px;align-items:center}
+.svl .tick{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:#fff;background:#fff}
+.svr.on .tick{background:var(--navy);border-color:var(--navy)}
 .svr.on{border-color:var(--gold);background:#fff8e6}
 .svr b{font-weight:600}
 .svr .p{color:var(--mar);font-weight:700}
