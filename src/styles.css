@@ -487,3 +487,26 @@ a{color:var(--navy2)}
 .stf-list{align-items:start}
 .stf{align-content:start}
 .stf-ok{top:auto;bottom:12px;right:12px}
+/* seva / utsava cards in settings */
+.sv-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.svc{position:relative;display:flex;gap:10px;border:1px solid #eadfc6;border-radius:16px;padding:12px;background:#fffdf8;transition:border-color .2s,box-shadow .2s}
+.svc.off{background:#f4f1ea}
+.svc.off .sv-kn{color:var(--mut)}
+.svc.dirty{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.18)}
+.svc.saved{border-color:#2f9e5b;box-shadow:0 0 0 3px rgba(47,158,91,.15)}
+.sv-ord{display:grid;gap:6px;align-content:start}
+.sv-ord button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--navy);cursor:pointer;font-size:12px}
+.sv-ord button:disabled{opacity:.3;cursor:default}
+.sv-main{flex:1;min-width:0;display:grid;gap:8px}
+.sv-kn{font-weight:700;font-size:16.5px}
+.sv-en{font-size:14px;min-height:38px!important;color:var(--mut)}
+.sv-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sv-price{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;width:130px}
+.sv-price span{padding:0 10px;color:var(--mut);font-weight:700;background:var(--sunk);align-self:stretch;display:grid;place-items:center}
+.sv-price input{border:0;outline:0;min-height:44px;width:100%;padding:0 10px;font-weight:700;font-size:17px;color:var(--mar);background:transparent}
+.sv-price:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.2)}
+.svc .tag{font-size:12px;padding:3px 9px;border-radius:99px;background:#eee7d6;color:var(--mut);font-weight:600;justify-self:start}
+.svc .sw{margin-left:auto}
+.sv-act{display:flex;gap:8px;flex-wrap:wrap}
+.add-h{margin:18px 0 4px;font-size:16px;color:var(--navy);font-family:"Noto Sans Kannada",sans-serif}
+.add-row{background:var(--sunk);border-radius:14px;padding:12px}

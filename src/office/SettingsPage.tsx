@@ -83,16 +83,14 @@ function EventsCard() {
     <section className="card">
       <h2>ಉತ್ಸವಗಳು ಮತ್ತು ದಿನಾಂಕಗಳು</h2>
       <p className="note">"ಬುಕಿಂಗ್ ತೆರೆದಿದೆ" ಆಗಿರುವ, ಇಂದು ಅಥವಾ ಮುಂದಿನ ದಿನಾಂಕದ ಉತ್ಸವಗಳು ಮಾತ್ರ ಭಕ್ತರ ಪುಟದಲ್ಲಿ ಕಾಣುತ್ತವೆ (ಮೊದಲ 6). ಸಂಕ್ರಮಣ ದಿನಾಂಕಗಳನ್ನು ಪಂಚಾಂಗದೊಂದಿಗೆ ಹೋಲಿಸಿ ನೋಡಿ. ದಿನಾಂಕ ಖಾಲಿ ಬಿಟ್ಟರೆ ಭಕ್ತರೇ ದಿನಾಂಕ ಆರಿಸುತ್ತಾರೆ.</p>
-      <div className="scroll">
-        <table className="tbl">
-          <thead><tr><th>ವಿಧ</th><th>ಹೆಸರು</th><th>ದಿನಾಂಕ</th><th>ಬುಕಿಂಗ್</th><th></th></tr></thead>
-          <tbody>{events.map(e => <EventRow key={e.id} e={e} gname={gname(e.group_id) || ''} upd={upd} onDel={async () => {
-            const { error } = await sb.from('events').delete().eq('id', e.id);
-            setM(error ? { err: errMsg(error) } : { ok: 'ಅಳಿಸಲಾಗಿದೆ.' }); if (!error) reload();
-          }} />)}</tbody>
-        </table>
+      <div className="sv-list">
+        {events.map(e => <EventItem key={e.id} e={e} gname={gname(e.group_id) || ''} upd={upd} onDel={async () => {
+          const { error } = await sb.from('events').delete().eq('id', e.id);
+          setM(error ? { err: errMsg(error) } : { ok: 'ಅಳಿಸಲಾಗಿದೆ.' }); if (!error) reload();
+        }} />)}
       </div>
-      <div className="row" style={{ alignItems: 'end' }}>
+      <h3 className="add-h">+ ಹೊಸ ಉತ್ಸವ ಸೇರಿಸಿ</h3>
+      <div className="row add-row" style={{ alignItems: 'end' }}>
         <label className="f"><span>ವಿಧ</span><select value={nw.group_id} onChange={e => setNw({ ...nw, group_id: Number(e.target.value) })}>{groups.map(g => <option key={g.id} value={g.id}>{g.name_kn}</option>)}</select></label>
         <label className="f"><span>ಹೊಸ ಉತ್ಸವದ ಹೆಸರು</span><input value={nw.name_kn} onChange={e => setNw({ ...nw, name_kn: e.target.value })} placeholder="ಉದಾ: ನವರಾತ್ರಿ 2027" /></label>
         <label className="f"><span>ದಿನಾಂಕ</span><input type="date" value={nw.event_date} onChange={e => setNw({ ...nw, event_date: e.target.value })} /></label>
@@ -107,47 +105,35 @@ function EventsCard() {
   );
 }
 
-function EventRow({ e, gname, upd, onDel }: { e: TEvent; gname: string; upd: (e: TEvent, p: Partial<TEvent>) => void; onDel: () => void }) {
-  const [name, setName] = useState(e.name_kn);
-  const [date, setDate] = useState(e.event_date || '');
-  const [sure, setSure] = useState(false);
-  const dirty = name !== e.name_kn || date !== (e.event_date || '');
-  return (
-    <tr>
-      <td><small>{gname}</small></td>
-      <td><input className="in" style={{ minHeight: 38 }} value={name} onChange={x => setName(x.target.value)} aria-label="ಹೆಸರು" /></td>
-      <td><input className="in" style={{ minHeight: 38 }} type="date" value={date} onChange={x => setDate(x.target.value)} aria-label="ದಿನಾಂಕ" /></td>
-      <td><label className="chk"><input type="checkbox" checked={e.booking_open} onChange={x => upd(e, { booking_open: x.target.checked })} />{e.booking_open ? 'ತೆರೆದಿದೆ' : 'ಮುಚ್ಚಿದೆ'}</label></td>
-      <td style={{ whiteSpace: 'nowrap' }}>
-        {dirty && <button className="btn sm" onClick={() => upd(e, { name_kn: name.trim(), event_date: date || null })}>ಉಳಿಸಿ</button>}{' '}
-        <button className="btn red sm" onClick={() => (sure ? onDel() : (setSure(true), setTimeout(() => setSure(false), 4000)))}>{sure ? 'ಖಚಿತವೇ?' : 'ಅಳಿಸಿ'}</button>
-      </td>
-    </tr>
-  );
-}
 
 function SevasCard() {
   const { sevas, groups, reload } = useOffice();
   const [m, setM] = useState({});
   const [g, setG] = useState(groups[0]?.id || 0);
   const [nw, setNw] = useState({ name_kn: '', name_en: '', price: '' });
-  const list = sevas.filter(s => s.group_id === g);
+  const list = sevas.filter(s => s.group_id === g).sort((a, b) => a.sort - b.sort || a.id - b.id);
   return (
     <section className="card">
       <h2>ಸೇವೆಗಳು ಮತ್ತು ಬೆಲೆ</h2>
       <div className="tabs">{groups.map(x => <button key={x.id} aria-pressed={g === x.id} onClick={() => setG(x.id)}>{x.name_kn}</button>)}</div>
       <p className="note">ಬೆಲೆ 0 ಇದ್ದರೆ ಆ ಸೇವೆ ಭಕ್ತರ ಪುಟದಲ್ಲಿ ಕಾಣುವುದಿಲ್ಲ; ಕೌಂಟರ್‌ನಲ್ಲಿ ಮೊತ್ತ ಬರೆದು ರಸೀದಿ ಕೊಡಬಹುದು. ಬೇಡವಾದ ಸೇವೆಯನ್ನು "ಚಾಲೂ" ತೆಗೆದು ನಿಲ್ಲಿಸಿ — ಹಳೆಯ ರಸೀದಿಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ.</p>
-      <div className="scroll">
-        <table className="tbl">
-          <thead><tr><th>ಕನ್ನಡ ಹೆಸರು</th><th>English</th><th>ಬೆಲೆ ₹</th><th>ಕ್ರಮ</th><th>ಚಾಲೂ</th><th></th></tr></thead>
-          <tbody>{list.map(s => <SevaRow key={s.id} s={s} onSave={async p => {
-            const { error } = await sb.from('sevas').update(p).eq('id', s.id);
-            setM(error ? { err: errMsg(error) } : { ok: 'ಉಳಿಸಲಾಗಿದೆ.' }); if (!error) reload();
-          }} />)}</tbody>
-        </table>
+      <div className="sv-list">
+        {list.map((x, i) => <SevaItem key={x.id} s={x} first={i === 0} last={i === list.length - 1}
+          onMove={async dir => {
+            const order = [...list]; const j = i + dir; [order[i], order[j]] = [order[j], order[i]];
+            const changes = order.map((y, k) => ({ id: y.id, sort: k + 1 })).filter((c, k) => order[k].sort !== c.sort);
+            const res = await Promise.all(changes.map(c => sb.from('sevas').update({ sort: c.sort }).eq('id', c.id)));
+            const bad = res.find(r => r.error); setM(bad ? { err: errMsg(bad.error) } : {}); reload();
+          }}
+          onSave={async p => {
+            const { error } = await sb.from('sevas').update(p).eq('id', x.id);
+            setM(error ? { err: errMsg(error) } : {}); if (!error) reload();
+            return !error;
+          }} />)}
       </div>
-      <div className="row" style={{ alignItems: 'end' }}>
-        <label className="f"><span>ಹೊಸ ಸೇವೆ (ಕನ್ನಡ)</span><input value={nw.name_kn} onChange={e => setNw({ ...nw, name_kn: e.target.value })} /></label>
+      <h3 className="add-h">+ ಹೊಸ ಸೇವೆ ಸೇರಿಸಿ</h3>
+      <div className="row add-row" style={{ alignItems: 'end' }}>
+        <label className="f"><span>ಸೇವೆಯ ಹೆಸರು (ಕನ್ನಡ)</span><input value={nw.name_kn} onChange={e => setNw({ ...nw, name_kn: e.target.value })} /></label>
         <label className="f"><span>English</span><input value={nw.name_en} onChange={e => setNw({ ...nw, name_en: e.target.value })} /></label>
         <label className="f"><span>ಬೆಲೆ ₹</span><input inputMode="numeric" value={nw.price} onChange={e => setNw({ ...nw, price: e.target.value.replace(/\D/g, '') })} /></label>
         <button className="btn" onClick={async () => {
@@ -161,18 +147,6 @@ function SevasCard() {
   );
 }
 
-function SevaRow({ s, onSave }: { s: Seva; onSave: (p: Partial<Seva>) => void }) {
-  const [v, setV] = useState({ name_kn: s.name_kn, name_en: s.name_en, price: String(s.price), sort: String(s.sort) });
-  const dirty = v.name_kn !== s.name_kn || v.name_en !== s.name_en || v.price !== String(s.price) || v.sort !== String(s.sort);
-  const inp = (k: keyof typeof v, w?: number, num?: boolean) => <input className="in" style={{ minHeight: 38, width: w }} inputMode={num ? 'numeric' : undefined} value={v[k]} onChange={e => setV({ ...v, [k]: num ? e.target.value.replace(/\D/g, '') : e.target.value })} aria-label={k} />;
-  return (
-    <tr style={{ opacity: s.active ? 1 : 0.55 }}>
-      <td>{inp('name_kn')}</td><td>{inp('name_en')}</td><td>{inp('price', 100, true)}</td><td>{inp('sort', 60, true)}</td>
-      <td><input type="checkbox" style={{ width: 20, height: 20 }} checked={s.active} onChange={e => onSave({ active: e.target.checked })} aria-label="ಚಾಲೂ" /></td>
-      <td>{dirty && <button className="btn sm" onClick={() => onSave({ name_kn: v.name_kn.trim(), name_en: v.name_en.trim(), price: Number(v.price) || 0, sort: Number(v.sort) || 0 })}>ಉಳಿಸಿ</button>}</td>
-    </tr>
-  );
-}
 
 function ReceiptNoCard() {
   const [next, setNext] = useState<number | null>(null);
@@ -345,5 +319,68 @@ function PermBoxes({ value, onChange }: { value: string[]; onChange: (v: string[
         );
       })}
     </div>
+  );
+}
+
+function SevaItem({ s, first, last, onMove, onSave }: {
+  s: Seva; first: boolean; last: boolean; onMove: (dir: 1 | -1) => void; onSave: (p: Partial<Seva>) => Promise<boolean>;
+}) {
+  const [v, setV] = useState({ name_kn: s.name_kn, name_en: s.name_en, price: String(s.price) });
+  const [ok, setOk] = useState(false);
+  useEffect(() => { setV({ name_kn: s.name_kn, name_en: s.name_en, price: String(s.price) }); }, [s.name_kn, s.name_en, s.price]);
+  const dirty = v.name_kn !== s.name_kn || v.name_en !== s.name_en || v.price !== String(s.price);
+  const flash = () => { setOk(true); setTimeout(() => setOk(false), 1600); };
+  return (
+    <article className={'svc' + (s.active ? '' : ' off') + (ok ? ' saved' : '') + (dirty ? ' dirty' : '')}>
+      <div className="sv-ord">
+        <button type="button" disabled={first} onClick={() => onMove(-1)} aria-label="ಮೇಲೆ ಸರಿಸಿ">▲</button>
+        <button type="button" disabled={last} onClick={() => onMove(1)} aria-label="ಕೆಳಗೆ ಸರಿಸಿ">▼</button>
+      </div>
+      <div className="sv-main">
+        <input className="in sv-kn" value={v.name_kn} onChange={e => setV({ ...v, name_kn: e.target.value })} aria-label="ಸೇವೆಯ ಹೆಸರು (ಕನ್ನಡ)" />
+        <input className="in sv-en" value={v.name_en} placeholder="English name" onChange={e => setV({ ...v, name_en: e.target.value })} aria-label="English name" />
+        <div className="sv-row">
+          <label className="sv-price"><span>₹</span><input inputMode="numeric" value={v.price} onChange={e => setV({ ...v, price: e.target.value.replace(/\D/g, '').slice(0, 7) })} aria-label="ಬೆಲೆ" /></label>
+          {Number(v.price) === 0 && <small className="tag">ಕೌಂಟರ್ ಮಾತ್ರ</small>}
+          <label className="sw">
+            <input type="checkbox" role="switch" checked={s.active} onChange={async e => { if (await onSave({ active: e.target.checked })) flash(); }} />
+            <span className="tr" aria-hidden="true"><i /></span><span>{s.active ? 'ಚಾಲೂ' : 'ನಿಲ್ಲಿಸಿದೆ'}</span>
+          </label>
+        </div>
+        {dirty && (
+          <div className="sv-act">
+            <button className="btn sm" onClick={async () => { if (await onSave({ name_kn: v.name_kn.trim(), name_en: v.name_en.trim(), price: Number(v.price) || 0 })) flash(); }}>ಉಳಿಸಿ</button>
+            <button className="btn sm ghost" onClick={() => setV({ name_kn: s.name_kn, name_en: s.name_en, price: String(s.price) })}>ಬೇಡ</button>
+          </div>
+        )}
+      </div>
+      {ok && <span className="stf-ok" role="status">✓ ಉಳಿಸಲಾಗಿದೆ</span>}
+    </article>
+  );
+}
+
+function EventItem({ e, gname, upd, onDel }: { e: TEvent; gname: string; upd: (e: TEvent, p: Partial<TEvent>) => void; onDel: () => void }) {
+  const [name, setName] = useState(e.name_kn);
+  const [date, setDate] = useState(e.event_date || '');
+  const [sure, setSure] = useState(false);
+  const dirty = name !== e.name_kn || date !== (e.event_date || '');
+  return (
+    <article className={'svc ev' + (e.booking_open ? '' : ' off') + (dirty ? ' dirty' : '')}>
+      <div className="sv-main">
+        <small className="tag">{gname}</small>
+        <input className="in sv-kn" value={name} onChange={x => setName(x.target.value)} aria-label="ಉತ್ಸವದ ಹೆಸರು" />
+        <div className="sv-row">
+          <input className="in" style={{ maxWidth: 200 }} type="date" value={date} onChange={x => setDate(x.target.value)} aria-label="ದಿನಾಂಕ" />
+          <label className="sw">
+            <input type="checkbox" role="switch" checked={e.booking_open} onChange={x => upd(e, { booking_open: x.target.checked })} />
+            <span className="tr" aria-hidden="true"><i /></span><span>{e.booking_open ? 'ಬುಕಿಂಗ್ ತೆರೆದಿದೆ' : 'ಮುಚ್ಚಿದೆ'}</span>
+          </label>
+        </div>
+        <div className="sv-act">
+          {dirty && <button className="btn sm" onClick={() => upd(e, { name_kn: name.trim(), event_date: date || null })}>ಉಳಿಸಿ</button>}
+          <button className="btn sm ghost del" onClick={() => (sure ? onDel() : (setSure(true), setTimeout(() => setSure(false), 4000)))}>{sure ? 'ಖಚಿತವೇ? ಮತ್ತೆ ಒತ್ತಿ' : '🗑 ಅಳಿಸಿ'}</button>
+        </div>
+      </div>
+    </article>
   );
 }
