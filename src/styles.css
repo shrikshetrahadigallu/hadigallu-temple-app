@@ -510,3 +510,5 @@ a{color:var(--navy2)}
 .sv-act{display:flex;gap:8px;flex-wrap:wrap}
 .add-h{margin:18px 0 4px;font-size:16px;color:var(--navy);font-family:"Noto Sans Kannada",sans-serif}
 .add-row{background:var(--sunk);border-radius:14px;padding:12px}
+.clockwarn{display:grid;gap:4px;background:#fbe5e3;color:#8a1c12;border:1.5px solid #e9a39b;border-radius:14px;padding:12px 14px;margin:10px auto;max-width:min(640px,calc(100vw - 24px));font-size:14.5px;line-height:1.45}
+.lg .clockwarn{margin:0 auto}

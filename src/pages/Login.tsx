@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
 import { useSession } from '../office/Shell';
+import { ClockCheck } from '../components/ClockCheck';
 
 export default function Login() {
   const session = useSession();
@@ -14,6 +15,7 @@ export default function Login() {
   if (session) return <Navigate to={loc.state?.from || '/office'} replace />;
   return (
     <div className="lg">
+      <ClockCheck />
       <form className="lg-card" onSubmit={async e => {
         e.preventDefault(); setErr(''); setBusy(true);
         const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw });

@@ -1,3 +1,4 @@
+import { ClockCheck } from '../components/ClockCheck';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
@@ -93,6 +94,7 @@ export default function Shell() {
             <UserMenu name={ctx.profile.full_name || ctx.profile.email || ''} admin={ctx.isAdmin} />
           </div>
         </header>
+        <ClockCheck />
         <div className="obody"><Outlet /></div>
         {nav.length > 1 && (
           <nav className="otabs" aria-label="ಮುಖ್ಯ ಮೆನು">
