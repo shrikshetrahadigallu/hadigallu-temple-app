@@ -84,7 +84,7 @@ export default function Shell() {
         <header className="otop">
           <div className="oin">
             <NavLink to={nav[0]?.[0] || '/office'} className="obrand" end>
-              <span className="om" aria-hidden="true">ॐ</span>
+              <span className="om lg-badge" aria-hidden="true"><img src="/logo-128.png" alt="" width="128" height="128" decoding="sync" /></span>
               <span><b>ಶ್ರೀ ಕ್ಷೇತ್ರ ಹಾದಿಗಲ್ಲು</b><small>ಕಚೇರಿ</small></span>
             </NavLink>
             <nav className="onav" aria-label="ಮುಖ್ಯ ಮೆನು">

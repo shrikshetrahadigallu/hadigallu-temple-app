@@ -21,7 +21,7 @@ export default function Login() {
         setBusy(false);
       }}>
         <div className="lg-head">
-          <div className="om" aria-hidden="true">ॐ</div>
+          <div className="om lg-badge" aria-hidden="true"><img src="/logo-256.png" alt="" width="256" height="256" decoding="sync" /></div>
           <h1>ಕಚೇರಿ ಲಾಗಿನ್</h1>
           <p>ಶ್ರೀ ಅಭಯಲಕ್ಷ್ಮೀನೃಸಿಂಹ ದೇವಸ್ಥಾನ, ಹಾದಿಗಲ್ಲು</p>
         </div>

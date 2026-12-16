@@ -141,7 +141,7 @@ export default function Booking() {
 
   const head = (
     <header className="wz-band">
-      <div className="om" aria-hidden="true">ॐ</div>
+      <div className="om lg-badge" aria-hidden="true"><img src="/logo-128.png" alt="" width="128" height="128" decoding="sync" /></div>
       <div>
         <h1>{st?.temple_name || 'ಶ್ರೀ ಅಭಯಲಕ್ಷ್ಮೀನೃಸಿಂಹ ದೇವಸ್ಥಾನ, ಹಾದಿಗಲ್ಲು'}</h1>
         <p>ಆನ್‌ಲೈನ್ ಸೇವಾ ಬುಕಿಂಗ್</p>
@@ -361,7 +361,7 @@ function Success({ done, st, onAgain }: { done: Done; st: Settings | null; onAga
         <small>ಬುಕಿಂಗ್ ಸಂಖ್ಯೆ</small><b>{done.booking_no}</b><small>{copied ? 'Copied ✓' : 'ಒತ್ತಿ copy ಮಾಡಿ'}</small>
       </button>
       <div className="rc">
-        <div className="rh"><div className="om">ॐ</div><h2>{st?.temple_name}</h2><p>{st?.address}</p></div>
+        <div className="rh"><div className="om lg-badge"><img src="/logo-256.png" alt="" width="256" height="256" decoding="sync" /></div><h2>{st?.temple_name}</h2><p>{st?.address}</p></div>
         <div className="rt">ಸೇವಾ ಬುಕಿಂಗ್ (ತಾತ್ಕಾಲಿಕ ರಸೀದಿ)</div>
         <div className="rb">
           <div className="rn"><span>ಬುಕಿಂಗ್ ಸಂ. {done.booking_no}</span></div>

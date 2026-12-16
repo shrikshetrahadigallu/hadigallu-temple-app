@@ -29,6 +29,7 @@ export default function Receipt() {
       try {
         await document.fonts?.ready;
         if (!ref.current) return;
+        await Promise.all([...ref.current.querySelectorAll('img')].map(i => (i.complete ? Promise.resolve() : i.decode().catch(() => undefined))));
         const el = ref.current;
         // Copy only the receipt itself: drop the page-centring margin, otherwise the
         // picture comes out shifted right and cut off on wide screens (iPad/computer).
@@ -116,7 +117,7 @@ export default function Receipt() {
       </div>
       <div className="rc" ref={ref}>
         {b.status === 'cancelled' && <div className="wm">ರದ್ದು</div>}
-        <div className="rh"><div className="om">ॐ</div><h2>{settings.temple_name}</h2><p>{settings.address}</p></div>
+        <div className="rh"><div className="om lg-badge"><img src="/logo-256.png" alt="" width="256" height="256" decoding="sync" /></div><h2>{settings.temple_name}</h2><p>{settings.address}</p></div>
         <div className="rt">{title}</div>
         <div className="rb">
           <div className="rn"><span>{official ? `ರಸೀದಿ ಸಂ. ${rno(b.receipt_no)}` : `ಬುಕಿಂಗ್ ${b.booking_no}`}</span><span style={{ fontWeight: 400, fontSize: 14 }}>{fmtDateTime(official ? b.receipt_at : b.created_at)}</span></div>
