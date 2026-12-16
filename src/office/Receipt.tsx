@@ -102,7 +102,7 @@ export default function Receipt() {
             if (!png) return;
             const file = new File([png], fileName, { type: 'image/png' });
             try {
-              if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: waText }); setMsg(''); return; }
+              if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); setMsg(''); return; }
             } catch (e) { if ((e as Error).name === 'AbortError') return; }
             const a = document.createElement('a'); a.href = URL.createObjectURL(png); a.download = fileName; a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 4000);
