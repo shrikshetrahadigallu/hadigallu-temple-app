@@ -29,7 +29,14 @@ export default function Receipt() {
       try {
         await document.fonts?.ready;
         if (!ref.current) return;
-        const blob = await toBlob(ref.current, { pixelRatio: 2, backgroundColor: '#ffffff' });
+        const el = ref.current;
+        // Copy only the receipt itself: drop the page-centring margin, otherwise the
+        // picture comes out shifted right and cut off on wide screens (iPad/computer).
+        const blob = await toBlob(el, {
+          pixelRatio: 2, backgroundColor: '#ffffff',
+          width: el.offsetWidth, height: el.offsetHeight,
+          style: { margin: '0', transform: 'none', maxWidth: 'none' },
+        });
         if (live && blob) setPng(blob);
       } catch { /* buttons fall back to screenshot advice */ }
     }, 350);
