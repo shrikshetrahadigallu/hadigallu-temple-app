@@ -203,31 +203,50 @@ function StaffCard() {
   const [list, setList] = useState<Profile[]>([]);
   const [m, setM] = useState({});
   const [pw, setPw] = useState<Profile | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const load = () => sb.from('profiles').select('*').order('created_at').then(({ data, error }) => (error ? setM({ err: errMsg(error) }) : setList(data as Profile[])));
   useEffect(() => { load(); }, []);
   async function upd(p: Profile, patch: Partial<Profile>) {
     const { error } = await sb.from('profiles').update(patch).eq('id', p.id);
-    setM(error ? { err: errMsg(error) } : { ok: 'ಉಳಿಸಲಾಗಿದೆ.' }); load();
+    if (error) setM({ err: errMsg(error) }); else { setM({}); setSaved(p.id); setTimeout(() => setSaved(x => (x === p.id ? null : x)), 1800); }
+    load();
   }
   return (
     <section className="card">
       <h2>ಸಿಬ್ಬಂದಿ ಖಾತೆಗಳು</h2>
-      <p className="note">ಹೊಸ ಸಿಬ್ಬಂದಿಯನ್ನು ಕೆಳಗಿನ "ಹೊಸ ಸಿಬ್ಬಂದಿ ಸೇರಿಸಿ" ಭಾಗದಲ್ಲಿ ಸೇರಿಸಿ — ಅವರು ಕೂಡಲೇ ಆ ಇಮೇಲ್, ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್ ಆಗಬಹುದು. "ಚಾಲೂ" ತೆಗೆದರೆ ಅವರ ಪ್ರವೇಶ ನಿಲ್ಲುತ್ತದೆ. ಸಿಬ್ಬಂದಿಗೆ ಸೆಟ್ಟಿಂಗ್ಸ್ ಕಾಣುವುದಿಲ್ಲ.</p>      <div className="scroll">
-        <table className="tbl">
-          <thead><tr><th>ಹೆಸರು</th><th>ಇಮೇಲ್</th><th>ಪಾತ್ರ</th><th>ಚಾಲೂ</th><th>ಅನುಮತಿಗಳು</th><th></th></tr></thead>
-          <tbody>{list.map(p => (
-            <tr key={p.id}>
-              <td><NameInput p={p} onSave={n => upd(p, { full_name: n })} /></td>
-              <td><small>{p.email}</small></td>
-              <td><select className="in" style={{ minHeight: 38, width: 'auto' }} value={p.role} disabled={p.id === profile.id} onChange={e => upd(p, { role: e.target.value as Profile['role'] })}><option value="staff">ಸಿಬ್ಬಂದಿ</option><option value="admin">Admin</option></select></td>
-              <td><input type="checkbox" style={{ width: 20, height: 20 }} checked={p.active} disabled={p.id === profile.id} onChange={e => upd(p, { active: e.target.checked })} aria-label="ಚಾಲೂ" /></td>
-              <td>{p.role === 'admin' ? <small className="mut">ಎಲ್ಲ ಕೆಲಸ</small> : <PermBoxes value={p.perms || []} onChange={v => upd(p, { perms: v })} />}</td>
-              <td>{p.id !== profile.id && <button className="btn sm ghost" onClick={() => setPw(p)}>ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ</button>}</td>
-            </tr>
-          ))}</tbody>
-        </table>
+      <p className="note">ಹೊಸ ಸಿಬ್ಬಂದಿಯನ್ನು ಕೆಳಗಿನ "ಹೊಸ ಸಿಬ್ಬಂದಿ ಸೇರಿಸಿ" ಭಾಗದಲ್ಲಿ ಸೇರಿಸಿ — ಅವರು ಕೂಡಲೇ ಆ ಇಮೇಲ್, ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್ ಆಗಬಹುದು. "ಚಾಲೂ" ತೆಗೆದರೆ ಅವರ ಪ್ರವೇಶ ನಿಲ್ಲುತ್ತದೆ. ಸಿಬ್ಬಂದಿಗೆ ಸೆಟ್ಟಿಂಗ್ಸ್ ಕಾಣುವುದಿಲ್ಲ.</p>      <Msg m={m} />
+      <div className="stf-list">
+        {list.map(p => {
+          const me = p.id === profile.id;
+          const ini = (p.full_name || p.email || '?').trim().split(/\s+/).map(w => [...w][0] || '').slice(0, 2).join('').toUpperCase();
+          return (
+            <article key={p.id} className={'stf' + (p.active ? '' : ' off') + (saved === p.id ? ' saved' : '')}>
+              <header>
+                <span className="av" aria-hidden="true">{ini}</span>
+                <div className="who">
+                  <NameInput p={p} onSave={n => upd(p, { full_name: n })} />
+                  <small>{p.email}</small>
+                </div>
+                {me ? <span className="tag">ನೀವು</span> : <span className={'tag ' + (p.active ? 'on' : '')}>{p.active ? 'ಚಾಲೂ' : 'ನಿಲ್ಲಿಸಿದೆ'}</span>}
+              </header>
+              <div className="stf-row">
+                <label className="f"><span>ಪಾತ್ರ</span>
+                  <select className="in" value={p.role} disabled={me} onChange={e => upd(p, { role: e.target.value as Profile['role'] })}><option value="staff">ಸಿಬ್ಬಂದಿ</option><option value="admin">Admin</option></select>
+                </label>
+                <label className={'sw' + (me ? ' dis' : '')}>
+                  <input type="checkbox" role="switch" checked={p.active} disabled={me} onChange={e => upd(p, { active: e.target.checked })} />
+                  <span className="tr" aria-hidden="true"><i /></span><span>ಲಾಗಿನ್ ಚಾಲೂ</span>
+                </label>
+              </div>
+              {p.role === 'admin'
+                ? <p className="mut" style={{ margin: 0 }}>Admin — ಎಲ್ಲ ಕೆಲಸಕ್ಕೂ ಅನುಮತಿ ಇದೆ.</p>
+                : <div className="f"><span>ಅನುಮತಿಗಳು <small>({(p.perms || []).length}/{PERMS.length})</small></span><PermBoxes value={p.perms || []} onChange={v => upd(p, { perms: v })} /></div>}
+              {!me && <div><button className="btn sm ghost" onClick={() => setPw(p)}>🔑 ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ</button></div>}
+              {saved === p.id && <span className="stf-ok" role="status">✓ ಉಳಿಸಲಾಗಿದೆ</span>}
+            </article>
+          );
+        })}
       </div>
-      <Msg m={m} />
       <AddStaff onDone={load} />
       {pw && <PasswordDialog p={pw} onClose={() => setPw(null)} />}
     </section>
@@ -315,12 +334,16 @@ function PasswordDialog({ p, onClose }: { p: Profile; onClose: () => void }) {
 
 function PermBoxes({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   return (
-    <div style={{ display: 'grid', gap: 2, minWidth: 220 }}>
-      {PERMS.map(([k, label]) => (
-        <label key={k} className="chk" style={{ fontSize: 14, minHeight: 30 }}>
-          <input type="checkbox" checked={value.includes(k)} onChange={e => onChange(e.target.checked ? [...value, k] : value.filter(x => x !== k))} />{label}
-        </label>
-      ))}
+    <div className="perms" role="group" aria-label="ಅನುಮತಿಗಳು">
+      {PERMS.map(([k, label]) => {
+        const on = value.includes(k);
+        return (
+          <button key={k} type="button" className={'perm' + (on ? ' on' : '')} aria-pressed={on}
+            onClick={() => onChange(on ? value.filter(x => x !== k) : [...value, k])}>
+            <span className="bx" aria-hidden="true">{on ? '✓' : ''}</span>{label}
+          </button>
+        );
+      })}
     </div>
   );
 }
