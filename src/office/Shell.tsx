@@ -65,7 +65,7 @@ export default function Shell() {
     ['/office', 'ರಿಜಿಸ್ಟರ್', ctx.can('register') || ctx.can('confirm'), 'list'],
     ['/office/new', 'ಕೌಂಟರ್', ctx.can('counter'), 'plus'],
     ['/office/devotees', 'ಭಕ್ತರು', ctx.can('devotees'), 'people'],
-    ['/office/print', 'ಸಂಕಲ್ಪ', ctx.can('prints'), 'print'],
+    ['/office/print', 'ಪಟ್ಟಿಗಳು', ctx.can('prints') || ctx.can('prasada'), 'print'],
     ['/office/settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', ctx.isAdmin, 'gear'],
   ];
   const nav = all.filter(x => x[2]);

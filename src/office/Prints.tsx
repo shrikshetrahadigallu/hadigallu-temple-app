@@ -5,17 +5,25 @@ import { useOffice } from './Shell';
 import { Filter, fetchBookings, useDayChoice, useEventChoice } from './Register';
 import { deliverPdf, sheetToPdf } from '../lib/pdf';
 
-type View = 'sankalpa' | 'labels';
+type View = 'sankalpa' | 'labels' | 'prasada';
 
 export default function Prints() {
-  const { settings, events } = useOffice();
+  const { settings, events, can } = useOffice();
   const [ev, setEv] = useEventChoice();
   const [day, setDay] = useDayChoice();
   const useEv = settings.use_events;
   const [rows, setRows] = useState<Booking[]>([]);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
-  const [view, setView] = useState<View>('sankalpa');
+  const [view, setViewRaw] = useState<View>(() => {
+    const v = sessionStorage.getItem('print_view') as View | null;
+    if (v === 'prasada' || !can('prints')) return can('prasada') ? 'prasada' : 'sankalpa';
+    return v || 'sankalpa';
+  });
+  const setView = (v: View) => { setViewRaw(v); try { sessionStorage.setItem('print_view', v); } catch { /* ignore */ } };
+  const [pq, setPq] = useState('');
+  const [pshow, setPshow] = useState<'due' | 'given' | 'all'>('due');
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [withPending, setWithPending] = useState(false);
   const [size, setSize] = useState(15);
   const [onlyUnsent, setOnlyUnsent] = useState(true);
@@ -27,6 +35,12 @@ export default function Prints() {
     try { setRows(await fetchBookings(useEv ? ev : 'all', useEv ? '' : day)); setErr(''); } catch (x) { setErr(errMsg(x)); }
   }, [ev, day, useEv]);
   useEffect(() => { load(); }, [load]);
+  // Keep the prasada list in step when several people tick at the same time.
+  useEffect(() => {
+    if (view !== 'prasada') return;
+    const t = setInterval(() => { if (!document.hidden) load(); }, 20000);
+    return () => clearInterval(t);
+  }, [view, load]);
   useEffect(() => { setPdf(null); }, [view, ev, day, withPending, size, onlyUnsent, rows]);
 
   const event = useEv ? events.find(e => String(e.id) === ev) : undefined;
@@ -42,6 +56,26 @@ export default function Prints() {
   const people = live.reduce((a, b) => a + 1 + b.family.length, 0);
 
   const labels = live.filter(b => b.prasada !== 'none' && b.address.trim() && (!onlyUnsent || b.prasada === 'post')).sort((a, b) => a.pincode.localeCompare(b.pincode));
+
+  // Prasada collected at the temple (not by post)
+  const prasadaAll = live.filter(b => b.prasada === 'none').sort((a, b) => a.name.localeCompare(b.name, 'kn'));
+  const pGiven = prasadaAll.filter(b => b.prasada_given_at).length;
+  const pt = pq.trim().toLowerCase();
+  const prasadaList = prasadaAll.filter(b =>
+    (pshow === 'all' || (pshow === 'given' ? !!b.prasada_given_at : !b.prasada_given_at)) &&
+    (!pt || [b.name, b.phone, rno(b.receipt_no), b.booking_no, ...b.family.map(m => m.name)].join(' ').toLowerCase().includes(pt)));
+
+  async function setGiven(b: Booking, given: boolean) {
+    if (!given && !window.confirm(`${b.name} — "ಕೊಟ್ಟಿದೆ" ಗುರುತು ತೆಗೆಯಬೇಕೆ?`)) return;
+    setBusyId(b.id);
+    const prev = b.prasada_given_at;
+    setRows(rs => rs.map(r => (r.id === b.id ? { ...r, prasada_given_at: given ? new Date().toISOString() : null } : r)));
+    const { data, error } = await sb.rpc('set_prasada_given', { p_id: b.id, p_given: given });
+    if (error) { setErr(errMsg(error)); setRows(rs => rs.map(r => (r.id === b.id ? { ...r, prasada_given_at: prev } : r))); }
+    else setRows(rs => rs.map(r => (r.id === b.id ? { ...r, prasada_given_at: (data as string | null) } : r)));
+    setBusyId(null);
+  }
+  const hhmm = (t: string) => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 
   async function markSent() {
     const ids = labels.filter(b => b.prasada === 'post').map(b => b.id);
@@ -68,17 +102,19 @@ export default function Prints() {
   return (
     <main className="wrap page">
       <div className="noprint" style={{ display: 'grid', gap: 12 }}>
-        <h1>ಸಂಕಲ್ಪ ಪಟ್ಟಿ · ಲೇಬಲ್ · Excel</h1>
+        <h1>ಪಟ್ಟಿಗಳು</h1>
         <div className="tools">
           <Filter ev={ev} setEv={setEv} day={day} setDay={setDay} />
           <div className="tabs" role="group" aria-label="ಯಾವುದು">
-            <button aria-pressed={view === 'sankalpa'} onClick={() => setView('sankalpa')}>ಸಂಕಲ್ಪ ಪಟ್ಟಿ</button>
-            <button aria-pressed={view === 'labels'} onClick={() => setView('labels')}>ಪ್ರಸಾದ ವಿಳಾಸ ಲೇಬಲ್</button>
+            {can('prints') && <button aria-pressed={view === 'sankalpa'} onClick={() => setView('sankalpa')}>ಸಂಕಲ್ಪ ಪಟ್ಟಿ</button>}
+            {can('prasada') && <button aria-pressed={view === 'prasada'} onClick={() => setView('prasada')}>ಪ್ರಸಾದ ಪಟ್ಟಿ</button>}
+            {can('prints') && <button aria-pressed={view === 'labels'} onClick={() => setView('labels')}>ಪ್ರಸಾದ ವಿಳಾಸ ಲೇಬಲ್</button>}
           </div>
         </div>
         <div className="tools">
           <label className="chk"><input type="checkbox" checked={withPending} onChange={e => setWithPending(e.target.checked)} />ಪರಿಶೀಲನೆ ಬಾಕಿ ಇರುವವರನ್ನೂ ಸೇರಿಸಿ</label>
           {view === 'sankalpa' && <label className="chk">ಅಕ್ಷರ ಗಾತ್ರ <select className="in" style={{ width: 'auto' }} value={size} onChange={e => setSize(Number(e.target.value))}><option value={12}>ಸಣ್ಣ</option><option value={15}>ಮಧ್ಯಮ</option><option value={18}>ದೊಡ್ಡ</option><option value={22}>ತುಂಬಾ ದೊಡ್ಡ</option></select></label>}
+          {view === 'prasada' && <input className="in" type="search" style={{ maxWidth: 320 }} placeholder="ಹೆಸರು / ಮೊಬೈಲ್ / ರಸೀದಿ ಸಂ." value={pq} onChange={e => setPq(e.target.value)} aria-label="ಹುಡುಕಿ" />}
           {view === 'labels' && <label className="chk"><input type="checkbox" checked={onlyUnsent} onChange={e => setOnlyUnsent(e.target.checked)} />ಇನ್ನೂ ಕಳುಹಿಸದವರು ಮಾತ್ರ</label>}
         </div>
         <div className="btns">
@@ -99,14 +135,51 @@ export default function Prints() {
           {pdf && <button className="btn ghost" onClick={() => deliverPdf(pdf.blob, pdf.name)}>📄 PDF ತೆರೆಯಿರಿ / ಹಂಚಿ</button>}
           <button className="btn ghost" onClick={() => window.print()}>🖨 ಪ್ರಿಂಟ್</button>
           {view === 'labels' && labels.some(b => b.prasada === 'post') && <button className="btn ghost" onClick={markSent}>✓ ಇವೆಲ್ಲ ಕಳುಹಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ</button>}
-          <button className="btn ghost" onClick={csv}>⬇ Excel (CSV)</button>
+          {can('prints') && <button className="btn ghost" onClick={csv}>⬇ Excel (CSV)</button>}
         </div>
         <p className="note">"📄 PDF" ಒತ್ತಿದರೆ A4 PDF ಫೈಲ್ ಸಿದ್ಧವಾಗುತ್ತದೆ — iPad/phone ನಲ್ಲಿ "Save to Files", WhatsApp ಅಥವಾ Print ಆರಿಸಬಹುದು. ಲೇಬಲ್‌ಗಳು A4 ನಲ್ಲಿ ಎರಡು ಸಾಲಿನಲ್ಲಿ ಬರುತ್ತವೆ.</p>
         {err && <p className="err">{err}</p>}
         {msg && <p className="ok">{msg}</p>}
       </div>
 
-      {view === 'sankalpa' ? (
+      {view === 'prasada' ? (
+        <>
+          <div className="noprint pr-top">
+            <div className="pr-prog" aria-label="ಪ್ರಸಾದ ಪ್ರಗತಿ">
+              <div><b>{pGiven}</b> / {prasadaAll.length} ಕೊಟ್ಟಿದೆ</div>
+              <div className="bar"><i style={{ width: prasadaAll.length ? `${(pGiven / prasadaAll.length) * 100}%` : '0' }} /></div>
+            </div>
+            <div className="tabs" role="group" aria-label="ತೋರಿಸು">
+              <button aria-pressed={pshow === 'due'} onClick={() => setPshow('due')}>ಬಾಕಿ<i>{prasadaAll.length - pGiven}</i></button>
+              <button aria-pressed={pshow === 'given'} onClick={() => setPshow('given')}>ಕೊಟ್ಟಿದೆ<i>{pGiven}</i></button>
+              <button aria-pressed={pshow === 'all'} onClick={() => setPshow('all')}>ಎಲ್ಲ<i>{prasadaAll.length}</i></button>
+            </div>
+          </div>
+          <div className="sheet pr-sheet" ref={sheetRef}>
+            <div className="sh"><h2>{settings.temple_name}</h2><div>{title} — ಪ್ರಸಾದ ಪಟ್ಟಿ</div><small className="mut">{prasadaAll.length} ಕುಟುಂಬ · {pGiven} ಕೊಟ್ಟಿದೆ</small></div>
+            {!prasadaList.length ? <p className="mut">{prasadaAll.length ? (pshow === 'due' ? 'ಎಲ್ಲರಿಗೂ ಪ್ರಸಾದ ಕೊಟ್ಟಾಗಿದೆ 🙏' : 'ಇಲ್ಲಿ ಯಾರೂ ಇಲ್ಲ.') : 'ದೇವಸ್ಥಾನದಲ್ಲಿ ಪ್ರಸಾದ ಪಡೆಯುವವರು ಇಲ್ಲ.'}</p> : (
+              <table className="pr-tab">
+                <thead><tr><th>#</th><th>ಹೆಸರು</th><th>ಸೇವೆ</th><th className="ph">ಮೊಬೈಲ್</th><th>ಪ್ರಸಾದ</th></tr></thead>
+                <tbody>{prasadaList.map((b, i) => (
+                  <tr key={b.id} className={b.prasada_given_at ? 'given' : ''}>
+                    <td className="no">{i + 1}</td>
+                    <td><b>{b.name}</b>{b.receipt_no ? <small className="mut"> · {rno(b.receipt_no)}</small> : ''}{b.family.length > 0 && <div className="mut fam-n">+ {b.family.map(m => m.name).join(', ')}</div>}</td>
+                    <td>{b.items.map(it => it.name_kn + (it.qty > 1 ? ' × ' + it.qty : '')).join(', ')}</td>
+                    <td className="ph">{b.phone}</td>
+                    <td className="pr-cell">
+                      <button type="button" className={'pr-btn' + (b.prasada_given_at ? ' on' : '')} disabled={busyId === b.id || !can('prasada')}
+                        aria-pressed={!!b.prasada_given_at} onClick={() => setGiven(b, !b.prasada_given_at)}>
+                        <span className="bx" aria-hidden="true">{b.prasada_given_at ? '✓' : ''}</span>
+                        <span>{b.prasada_given_at ? <>ಕೊಟ್ಟಿದೆ<small>{hhmm(b.prasada_given_at)}</small></> : 'ಕೊಡಿ'}</span>
+                      </button>
+                    </td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            )}
+          </div>
+        </>
+      ) : view === 'sankalpa' ? (
         <div className="sheet" ref={sheetRef} style={{ fontSize: size }}>
           <div className="sh"><h2>{settings.temple_name}</h2><div>{title} — ಸಂಕಲ್ಪ ಪಟ್ಟಿ</div><small className="mut">{live.length} ಕುಟುಂಬ · {people} ಹೆಸರು</small></div>
           {!groups.length && <p className="mut">ಇನ್ನೂ ದೃಢಪಡಿಸಿದ ಸೇವೆಗಳಿಲ್ಲ.</p>}

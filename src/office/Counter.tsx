@@ -186,7 +186,7 @@ export default function Counter() {
               <section className="wz-card">
                 <h3 className="wz-t">ಪ್ರಸಾದ</h3>
                 <div className="wz-opt" role="radiogroup" aria-label="ಪ್ರಸಾದ">
-                  <button type="button" role="radio" aria-checked={!post} className={!post ? 'on' : ''} onClick={() => setPost(false)}><span className="ic">🛕</span><b>ಇಲ್ಲೇ ಕೊಟ್ಟಿದೆ</b><small>ಅಂಚೆ ಬೇಡ</small></button>
+                  <button type="button" role="radio" aria-checked={!post} className={!post ? 'on' : ''} onClick={() => setPost(false)}><span className="ic">🛕</span><b>ದೇವಸ್ಥಾನದಲ್ಲಿ</b><small>ಪ್ರಸಾದ ಪಟ್ಟಿಗೆ ಸೇರುತ್ತದೆ</small></button>
                   <button type="button" role="radio" aria-checked={post} className={post ? 'on' : ''} onClick={() => setPost(true)}><span className="ic">📦</span><b>ಅಂಚೆಯಲ್ಲಿ</b><small>ವಿಳಾಸಕ್ಕೆ ಕಳುಹಿಸಿ</small></button>
                 </div>
                 <label className="f"><span>ಟಿಪ್ಪಣಿ <small>ಐಚ್ಛಿಕ</small></span><input value={note} onChange={e => setNote(e.target.value)} /></label>

@@ -37,8 +37,8 @@ Deno.serve(async (req) => {
     const email = String(b.email || '').trim().toLowerCase();
     const full_name = String(b.full_name || '').trim();
     const role = b.role === 'admin' ? 'admin' : 'staff';
-    const OK = ['counter', 'register', 'confirm', 'edit', 'cancel', 'devotees', 'prints'];
-    const perms = Array.isArray(b.perms) ? (b.perms as unknown[]).map(String).filter(x => OK.includes(x)) : ['counter', 'register', 'confirm', 'prints', 'devotees'];
+    const OK = ['counter', 'register', 'confirm', 'edit', 'cancel', 'devotees', 'prints', 'prasada'];
+    const perms = Array.isArray(b.perms) ? (b.perms as unknown[]).map(String).filter(x => OK.includes(x)) : ['counter', 'register', 'confirm', 'prints', 'devotees', 'prasada'];
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return out({ error: 'ಇಮೇಲ್ ಸರಿಯಾಗಿಲ್ಲ.' }, 400);
     if (!full_name) return out({ error: 'ಹೆಸರು ಹಾಕಿ.' }, 400);
     const { data: c, error: ce } = await admin.auth.admin.createUser({

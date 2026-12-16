@@ -16,14 +16,14 @@ const db: Record<string, any[]> = {
     { id: 2, group_id: 1, name_kn: 'ಕುಂಭ ಸಂಕ್ರಮಣ', event_date: '2027-02-13', booking_open: true, note: '' },
     { id: 3, group_id: 3, name_kn: 'ಹೋಮ · ದೀಪ ನಮಸ್ಕಾರ (ದಿನಾಂಕ ಆಯ್ಕೆ)', event_date: null, booking_open: false, note: '' },
   ],
-  profiles: [{ id: 'u1', full_name: 'ಶ್ರೀಹರಿ', email: 'admin@example.com', role: 'admin', active: true, perms: [], created_at: now }, { id: 'u2', full_name: 'ಗಣೇಶ', email: 'office@example.com', role: 'staff', active: true, perms: ['counter', 'register'], created_at: now }],
+  profiles: [{ id: 'u1', full_name: 'ಶ್ರೀಹರಿ', email: 'admin@example.com', role: 'admin', active: true, perms: [], created_at: now }, { id: 'u2', full_name: 'ಗಣೇಶ', email: 'office@example.com', role: 'staff', active: true, perms: ['counter', 'register', 'prasada'], created_at: now }],
   devotees: [
     { name: 'ರಾಮಚಂದ್ರ ಭಟ್', phone: '9876543210', gotra: 'ಕಾಶ್ಯಪ', nakshatra: 'Rohini', rashi: 'Vrishabha', family: [{ name: 'ಲಕ್ಷ್ಮಿ', nakshatra: 'Anuradha', rashi: 'Vrischika' }], address: 'ಮನೆ 12, ಹಾದಿಗಲ್ಲು, ತೀರ್ಥಹಳ್ಳಿ', pincode: '577422' },
     { name: 'ರಾಮಕೃಷ್ಣ ಹೆಗಡೆ', phone: '9845098450', gotra: '', nakshatra: 'Magha', rashi: 'Simha', family: [], address: 'ಸಾಗರ ರಸ್ತೆ, ಶಿವಮೊಗ್ಗ', pincode: '577201' },
     { name: 'ಸುಬ್ರಹ್ಮಣ್ಯ ಹೆಗಡೆ', phone: '9845012345', gotra: 'ಭಾರದ್ವಾಜ', nakshatra: 'Magha', rashi: 'Simha', family: [], address: 'ಸಾಗರ ರಸ್ತೆ, ಶಿವಮೊಗ್ಗ', pincode: '577201' },
   ],
   bookings: [
-    { id: 'b1', booking_no: 'HDG-261215-A1B2C', event_id: 1, seva_date: '2027-01-15', devotee_id: null, name: 'ರಾಮಚಂದ್ರ ಭಟ್', phone: '9876543210', gotra: 'ಕಾಶ್ಯಪ', nakshatra: 'Rohini', rashi: 'Vrishabha', family: [{ name: 'ಲಕ್ಷ್ಮಿ', nakshatra: 'Anuradha', rashi: 'Vrischika' }], address: 'ಮನೆ 12, ಹಾದಿಗಲ್ಲು, ತೀರ್ಥಹಳ್ಳಿ', pincode: '577422', items: [{ seva_id: 1, name_kn: 'ಶ್ರೀ ಭೂತರಾಜರ ಪೂಜೆ', name_en: '', price: 251, qty: 1 }, { seva_id: 3, name_kn: 'ಅನ್ನ ಸಂತರ್ಪಣೆ ಕಾಣಿಕೆ', name_en: '', price: 1001, qty: 1 }], seva_total: 1252, extra: 0, total: 1252, source: 'online', pay_mode: 'upi', utr: '412345678901', status: 'pending', receipt_no: null, receipt_at: null, prasada: 'post', note: '', cancel_note: '', created_at: now },
+    { id: 'b1', booking_no: 'HDG-261215-A1B2C', event_id: 1, seva_date: '2027-01-15', devotee_id: null, name: 'ರಾಮಚಂದ್ರ ಭಟ್', phone: '9876543210', gotra: 'ಕಾಶ್ಯಪ', nakshatra: 'Rohini', rashi: 'Vrishabha', family: [{ name: 'ಲಕ್ಷ್ಮಿ', nakshatra: 'Anuradha', rashi: 'Vrischika' }], address: 'ಮನೆ 12, ಹಾದಿಗಲ್ಲು, ತೀರ್ಥಹಳ್ಳಿ', pincode: '577422', items: [{ seva_id: 1, name_kn: 'ಶ್ರೀ ಭೂತರಾಜರ ಪೂಜೆ', name_en: '', price: 251, qty: 1 }, { seva_id: 3, name_kn: 'ಅನ್ನ ಸಂತರ್ಪಣೆ ಕಾಣಿಕೆ', name_en: '', price: 1001, qty: 1 }], seva_total: 1252, extra: 0, total: 1252, source: 'online', pay_mode: 'upi', utr: '412345678901', status: 'pending', receipt_no: null, receipt_at: null, prasada: 'none', note: '', cancel_note: '', created_at: now },
     { id: 'b2', booking_no: 'HDG-261214-Z9Y8X', event_id: 1, seva_date: '2027-01-15', devotee_id: null, name: 'ಸುಬ್ರಹ್ಮಣ್ಯ ಹೆಗಡೆ', phone: '9845012345', gotra: 'ಭಾರದ್ವಾಜ', nakshatra: 'Magha', rashi: 'Simha', family: [], address: 'ಸಾಗರ ರಸ್ತೆ, ಶಿವಮೊಗ್ಗ', pincode: '577201', items: [{ seva_id: 2, name_kn: 'ಸಂಕಲ್ಪ ಸಹಿತ ಶ್ರೀ ಭೂತರಾಜರ ಪೂಜೆ', name_en: '', price: 501, qty: 1 }], seva_total: 501, extra: 100, total: 601, source: 'online', pay_mode: 'upi', utr: '411122233344', status: 'confirmed', receipt_no: 1, receipt_at: now, prasada: 'post', note: '', cancel_note: '', created_at: now },
     { id: 'b3', booking_no: 'HDG-261214-Q1W2E', event_id: 1, seva_date: '2027-01-15', devotee_id: null, name: 'ಗಣಪತಿ ಜೋಯಿಸ್', phone: '', gotra: '', nakshatra: '', rashi: '', family: [], address: '', pincode: '', items: [{ seva_id: 1, name_kn: 'ಶ್ರೀ ಭೂತರಾಜರ ಪೂಜೆ', name_en: '', price: 251, qty: 2 }], seva_total: 502, extra: 0, total: 502, source: 'counter', pay_mode: 'cash', utr: '', status: 'confirmed', receipt_no: 2, receipt_at: now, prasada: 'none', note: '', cancel_note: '', created_at: now },
   ],
@@ -62,6 +62,7 @@ export const sb: any = {
     if (name === 'next_receipt_no') return { data: 3, error: null };
     if (name === 'confirm_booking') return { data: 3, error: null };
     if (name === 'delete_bookings') return { data: 2, error: null };
+    if (name === 'set_prasada_given') return { data: new Date().toISOString(), error: null };
     return { data: 'b2', error: null };
   },
   auth: {
