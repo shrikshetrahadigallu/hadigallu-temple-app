@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sb, errMsg } from '../lib/supabase';
 import { Booking, PAY, STATUS, fmtDate, fmtDateTime, nakKn, rashiKn, rno } from '../lib/data';
 import { useOffice } from './Shell';
 import { Filter, fetchBookings, useDayChoice, useEventChoice } from './Register';
+import { deliverPdf, sheetToPdf } from '../lib/pdf';
 
 type View = 'sankalpa' | 'labels';
 
@@ -18,11 +19,15 @@ export default function Prints() {
   const [withPending, setWithPending] = useState(false);
   const [size, setSize] = useState(15);
   const [onlyUnsent, setOnlyUnsent] = useState(true);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [pdf, setPdf] = useState<{ blob: Blob; name: string } | null>(null);
+  const [making, setMaking] = useState(false);
 
   const load = useCallback(async () => {
     try { setRows(await fetchBookings(useEv ? ev : 'all', useEv ? '' : day)); setErr(''); } catch (x) { setErr(errMsg(x)); }
   }, [ev, day, useEv]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { setPdf(null); }, [view, ev, day, withPending, size, onlyUnsent, rows]);
 
   const event = useEv ? events.find(e => String(e.id) === ev) : undefined;
   const title = useEv ? (event ? `${event.name_kn}${event.event_date ? ' · ' + fmtDate(event.event_date) : ''}` : 'ಎಲ್ಲ ಉತ್ಸವಗಳು') : (day ? fmtDate(day) : 'ಎಲ್ಲ ದಿನಗಳು');
@@ -77,17 +82,32 @@ export default function Prints() {
           {view === 'labels' && <label className="chk"><input type="checkbox" checked={onlyUnsent} onChange={e => setOnlyUnsent(e.target.checked)} />ಇನ್ನೂ ಕಳುಹಿಸದವರು ಮಾತ್ರ</label>}
         </div>
         <div className="btns">
-          <button className="btn" onClick={() => window.print()}>🖨 ಪ್ರಿಂಟ್ / PDF</button>
+          <button className="btn" disabled={making} onClick={async () => {
+            if (!sheetRef.current) return;
+            setMaking(true); setErr(''); setMsg(''); setPdf(null);
+            try {
+              const blob = await sheetToPdf(sheetRef.current);
+              const base = view === 'sankalpa' ? 'Sankalpa-patti' : 'Prasada-labels';
+              const tag = (event ? event.name_kn : day || 'all').replace(/[^\p{L}\p{N}]+/gu, '-');
+              const name = `${base}-${tag}.pdf`;
+              setPdf({ blob, name });
+              const r = await deliverPdf(blob, name);
+              if (r === 'downloaded') setMsg('PDF ಸಿದ್ಧ. ತೆರೆಯದಿದ್ದರೆ ಕೆಳಗಿನ "📄 PDF ತೆರೆಯಿರಿ" ಒತ್ತಿ.');
+            } catch (x) { setErr('PDF ಮಾಡಲು ಆಗಲಿಲ್ಲ: ' + errMsg(x)); }
+            setMaking(false);
+          }}>{making ? 'PDF ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' : '📄 PDF'}</button>
+          {pdf && <button className="btn ghost" onClick={() => deliverPdf(pdf.blob, pdf.name)}>📄 PDF ತೆರೆಯಿರಿ / ಹಂಚಿ</button>}
+          <button className="btn ghost" onClick={() => window.print()}>🖨 ಪ್ರಿಂಟ್</button>
           {view === 'labels' && labels.some(b => b.prasada === 'post') && <button className="btn ghost" onClick={markSent}>✓ ಇವೆಲ್ಲ ಕಳುಹಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ</button>}
           <button className="btn ghost" onClick={csv}>⬇ Excel (CSV)</button>
         </div>
-        <p className="note">ಪ್ರಿಂಟ್ ವಿಂಡೋದಲ್ಲಿ "Save as PDF" ಆರಿಸಿದರೆ PDF ಸಿಗುತ್ತದೆ. ಲೇಬಲ್‌ಗಳು A4 ನಲ್ಲಿ ಎರಡು ಸಾಲಿನಲ್ಲಿ ಬರುತ್ತವೆ.</p>
+        <p className="note">"📄 PDF" ಒತ್ತಿದರೆ A4 PDF ಫೈಲ್ ಸಿದ್ಧವಾಗುತ್ತದೆ — iPad/phone ನಲ್ಲಿ "Save to Files", WhatsApp ಅಥವಾ Print ಆರಿಸಬಹುದು. ಲೇಬಲ್‌ಗಳು A4 ನಲ್ಲಿ ಎರಡು ಸಾಲಿನಲ್ಲಿ ಬರುತ್ತವೆ.</p>
         {err && <p className="err">{err}</p>}
         {msg && <p className="ok">{msg}</p>}
       </div>
 
       {view === 'sankalpa' ? (
-        <div className="sheet" style={{ fontSize: size }}>
+        <div className="sheet" ref={sheetRef} style={{ fontSize: size }}>
           <div className="sh"><h2>{settings.temple_name}</h2><div>{title} — ಸಂಕಲ್ಪ ಪಟ್ಟಿ</div><small className="mut">{live.length} ಕುಟುಂಬ · {people} ಹೆಸರು</small></div>
           {!groups.length && <p className="mut">ಇನ್ನೂ ದೃಢಪಡಿಸಿದ ಸೇವೆಗಳಿಲ್ಲ.</p>}
           {groups.map(([seva, list]) => {
@@ -98,14 +118,14 @@ export default function Prints() {
                 <table><thead><tr><th>#</th><th>ಹೆಸರು</th><th>ಗೋತ್ರ</th><th>ನಕ್ಷತ್ರ</th><th>ರಾಶಿ</th></tr></thead>
                   <tbody>{list.flatMap(b => [
                     <tr key={b.id}><td className="no">{++n}</td><td><b>{b.name}</b>{b.receipt_no ? <small className="mut"> · {rno(b.receipt_no)}</small> : ''}</td><td>{b.gotra}</td><td>{nakKn(b.nakshatra)}</td><td>{rashiKn(b.rashi)}</td></tr>,
-                    ...b.family.map((m, i) => <tr key={b.id + i} className="fm"><td className="no">{++n}</td><td>{m.name}</td><td>{b.gotra}</td><td>{nakKn(m.nakshatra)}</td><td>{rashiKn(m.rashi)}</td></tr>),
+                    ...b.family.map((m, i) => <tr key={b.id + i} className="fm"><td className="no"></td><td>{m.name}</td><td>{b.gotra}</td><td>{nakKn(m.nakshatra)}</td><td>{rashiKn(m.rashi)}</td></tr>),
                   ])}</tbody></table>
               </section>
             );
           })}
         </div>
       ) : (
-        <div className="sheet">
+        <div className="sheet" ref={sheetRef}>
           {!labels.length ? <p className="mut">ಕಳುಹಿಸಬೇಕಾದ ವಿಳಾಸಗಳಿಲ್ಲ.</p> : (
             <div className="labels">
               {labels.map(b => (
