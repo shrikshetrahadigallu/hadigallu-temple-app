@@ -61,6 +61,7 @@ export const sb: any = {
     if (name === 'create_public_booking') return { data: [{ booking_no: 'HDG-261215-NEW01', total: 752 }], error: null };
     if (name === 'next_receipt_no') return { data: 3, error: null };
     if (name === 'confirm_booking') return { data: 3, error: null };
+    if (name === 'delete_bookings') return { data: 2, error: null };
     return { data: 'b2', error: null };
   },
   auth: {

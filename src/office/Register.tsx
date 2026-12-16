@@ -62,7 +62,7 @@ export async function fetchBookings(ev: string, day = ''): Promise<Booking[]> {
 type Tab = 'pending' | 'confirmed' | 'cancelled' | 'all';
 
 export default function Register() {
-  const { events, settings, can } = useOffice();
+  const { events, settings, can, isAdmin } = useOffice();
   const useEv = settings.use_events;
   const nav = useNavigate();
   const [ev, setEv] = useEventChoice();
@@ -75,6 +75,9 @@ export default function Register() {
   const [confirming, setConfirming] = useState<Booking | null>(null);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
   const [editing, setEditing] = useState<Booking | null>(null);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [deleting, setDeleting] = useState<Booking[] | null>(null);
+  const toggleSel = (id: string) => setSel(x => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const load = useCallback(async () => {
     try { setRows(await fetchBookings(useEv ? ev : 'all', useEv ? '' : day)); setErr(''); } catch (x) { setErr(errMsg(x)); }
@@ -129,9 +132,10 @@ export default function Register() {
       ) : (
         <div className="list">
           {shown.map(b => (
-            <article key={b.id} className={'bk ' + b.status}>
+            <article key={b.id} className={'bk ' + b.status + (sel.has(b.id) ? ' picked' : '')}>
               <div>
                 <div>
+                  {isAdmin && <label className="bk-sel" title="ಆರಿಸಿ"><input type="checkbox" checked={sel.has(b.id)} onChange={() => toggleSel(b.id)} aria-label={`${b.name} ಆರಿಸಿ`} /></label>}
                   <span className={'pill ' + b.status}>{b.receipt_no ? 'ರಸೀದಿ ' + rno(b.receipt_no) : STATUS[b.status]}</span>
                   {b.status === 'cancelled' && b.receipt_no && <span className="pill cancelled">ರದ್ದು</span>}
                   <span className="pill">{b.source === 'online' ? 'ಆನ್‌ಲೈನ್' : 'ಕೌಂಟರ್'}</span>
@@ -153,12 +157,22 @@ export default function Register() {
                 {b.status === 'confirmed' && b.prasada !== 'none' && (can('edit') || can('prints')) && <button className="btn ghost sm" onClick={() => togglePrasada(b)}>{b.prasada === 'sent' ? 'ಪ್ರಸಾದ: ಕಳುಹಿಸಿಲ್ಲ ಎಂದು ಬದಲಿಸಿ' : '✓ ಪ್ರಸಾದ ಕಳುಹಿಸಲಾಗಿದೆ'}</button>}
                 {b.status !== 'cancelled' && can('edit') && <button className="btn ghost sm" onClick={() => setEditing(b)}>ವಿವರ ತಿದ್ದಿ</button>}
                 {b.status !== 'cancelled' && can('cancel') && <button className="btn red sm" onClick={() => setCancelling(b)}>ರದ್ದು</button>}
+                {isAdmin && <button className="btn ghost sm del" onClick={() => setDeleting([b])} aria-label={`${b.name} ಅಳಿಸಿ`}>🗑 ಅಳಿಸಿ</button>}
               </div>
             </article>
           ))}
         </div>
       )}
 
+      {isAdmin && sel.size > 0 && (
+        <div className="selbar" role="region" aria-label="ಆರಿಸಿದ ಬುಕಿಂಗ್">
+          <b>{sel.size} ಆರಿಸಲಾಗಿದೆ</b>
+          <button className="btn ghost sm" onClick={() => setSel(new Set(shown.map(b => b.id)))}>ಈ ಪಟ್ಟಿಯ ಎಲ್ಲವನ್ನೂ ಆರಿಸಿ ({shown.length})</button>
+          <button className="btn ghost sm" onClick={() => setSel(new Set())}>ತೆರವು</button>
+          <button className="btn red sm" onClick={() => setDeleting(rows.filter(b => sel.has(b.id)))}>🗑 ಆರಿಸಿದವನ್ನು ಅಳಿಸಿ</button>
+        </div>
+      )}
+      {deleting && <DeleteDlg list={deleting} onClose={() => setDeleting(null)} onDone={() => { setDeleting(null); setSel(new Set()); load(); }} />}
       {confirming && <ConfirmDlg b={confirming} onClose={() => setConfirming(null)} onDone={id => { setConfirming(null); nav(`/office/receipt/${id}`); }} />}
       {cancelling && <CancelDlg b={cancelling} onClose={() => setCancelling(null)} onDone={() => { setCancelling(null); load(); }} />}
       {editing && <EditDlg b={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); load(); }} />}
@@ -246,6 +260,52 @@ function EditDlg({ b, onClose, onDone }: { b: Booking; onClose: () => void; onDo
             if (error) setErr(errMsg(error)); else onDone();
           }}>ಉಳಿಸಿ</button>
           <button className="btn ghost" onClick={onClose}>ಹಿಂದೆ</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DeleteDlg({ list, onClose, onDone }: { list: Booking[]; onClose: () => void; onDone: () => void }) {
+  const [sure, setSure] = useState(false);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<number | null>(null);
+  const receipts = list.filter(b => b.receipt_no).map(b => b.receipt_no as number).sort((a, b) => a - b);
+  const total = list.reduce((a, b) => a + (b.status === 'cancelled' ? 0 : b.total), 0);
+  if (done !== null) {
+    return (
+      <div className="ov" role="dialog" aria-modal="true" aria-label="ಅಳಿಸಲಾಗಿದೆ">
+        <div className="dlg">
+          <h2>✓ {done} ಬುಕಿಂಗ್ ಅಳಿಸಲಾಗಿದೆ</h2>
+          {receipts.length > 0 && <p className="note">ರಸೀದಿ ಸಂಖ್ಯೆ {receipts.map(rno).join(', ')} ಬಿಡುವಾಗಿದೆ. ಮುಂದಿನ ರಸೀದಿ ಅದೇ ಸಂಖ್ಯೆಯಿಂದ ಶುರುವಾಗಬೇಕಾದರೆ <b>ಸೆಟ್ಟಿಂಗ್ಸ್ → ರಸೀದಿ ಸಂಖ್ಯೆ</b> ಯಲ್ಲಿ ಬದಲಿಸಿ.</p>}
+          <div className="btns">
+            {receipts.length > 0 && <Link className="btn" to="/office/settings">ಸೆಟ್ಟಿಂಗ್ಸ್‌ಗೆ ಹೋಗಿ</Link>}
+            <button className="btn ghost" onClick={onDone}>ಸರಿ</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="ov" role="dialog" aria-modal="true" aria-label="ಅಳಿಸಿ" onClick={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+      <div className="dlg">
+        <h2>{list.length === 1 ? 'ಈ ಬುಕಿಂಗ್ ಅಳಿಸಬೇಕೆ?' : `${list.length} ಬುಕಿಂಗ್ ಅಳಿಸಬೇಕೆ?`}</h2>
+        <ul className="del-list">
+          {list.slice(0, 8).map(b => <li key={b.id}><span><b>{b.name}</b> · {b.receipt_no ? 'ರಸೀದಿ ' + rno(b.receipt_no) : b.booking_no}</span><span>{inr(b.total)}</span></li>)}
+          {list.length > 8 && <li className="mut">ಇನ್ನೂ {list.length - 8}…</li>}
+        </ul>
+        <p className="note" style={{ color: 'var(--red)' }}>ಇವು ರಿಜಿಸ್ಟರ್, ಲೆಕ್ಕ ಮತ್ತು ಸಂಕಲ್ಪ ಪಟ್ಟಿಯಿಂದ ಪೂರ್ತಿ ತೆಗೆದುಹೋಗುತ್ತವೆ{total ? ` (ಒಟ್ಟು ${inr(total)})` : ''}. ಪರೀಕ್ಷೆ ಅಥವಾ ತಪ್ಪಾಗಿ ಮಾಡಿದ ಬುಕಿಂಗ್‌ಗೆ ಮಾತ್ರ ಬಳಸಿ — ನಿಜವಾದ ಬುಕಿಂಗ್ ಬೇಡವಾದರೆ "ರದ್ದು" ಮಾಡಿ.</p>
+        <label className="chk"><input type="checkbox" checked={sure} onChange={e => setSure(e.target.checked)} />ಹೌದು, ಇವು ಪರೀಕ್ಷೆ/ತಪ್ಪು ಬುಕಿಂಗ್ — ಅಳಿಸಿ</label>
+        {err && <p className="err">{err}</p>}
+        <div className="btns">
+          <button className="btn red" disabled={!sure || busy} onClick={async () => {
+            setBusy(true); setErr('');
+            const { data, error } = await sb.rpc('delete_bookings', { p_ids: list.map(b => b.id) });
+            setBusy(false);
+            if (error) setErr(errMsg(error)); else setDone(Number(data) || 0);
+          }}>{busy ? 'ಅಳಿಸಲಾಗುತ್ತಿದೆ…' : '🗑 ಅಳಿಸಿ'}</button>
+          <button className="btn ghost" disabled={busy} onClick={onClose}>ಬೇಡ</button>
         </div>
       </div>
     </div>

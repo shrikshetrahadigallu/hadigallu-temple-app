@@ -8,7 +8,7 @@ import { useOffice } from './Shell';
 type Row = Devotee & { id: string; updated_at: string };
 
 export default function Devotees() {
-  const { can } = useOffice();
+  const { can, isAdmin } = useOffice();
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState('');
   const [show, setShow] = useState<'all' | 'noaddr' | 'nophone'>('all');
@@ -69,12 +69,12 @@ export default function Devotees() {
           ))}
         </div>
       )}
-      {editing && <EditDev r={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); load(); }} />}
+      {editing && <EditDev admin={isAdmin} r={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); load(); }} />}
     </main>
   );
 }
 
-function EditDev({ r, onClose, onDone }: { r: Row; onClose: () => void; onDone: () => void }) {
+function EditDev({ r, admin, onClose, onDone }: { r: Row; admin: boolean; onClose: () => void; onDone: () => void }) {
   const [d, setD] = useState<Devotee>({ name: r.name, phone: r.phone || '', gotra: r.gotra, nakshatra: r.nakshatra, rashi: r.rashi, family: r.family || [], address: r.address, pincode: r.pincode });
   const [err, setErr] = useState('');
   return (
@@ -94,6 +94,11 @@ function EditDev({ r, onClose, onDone }: { r: Row; onClose: () => void; onDone: 
             if (error) setErr(/duplicate/.test(error.message) ? 'ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಇನ್ನೊಬ್ಬ ಭಕ್ತರಿಗೆ ಈಗಾಗಲೇ ಇದೆ.' : errMsg(error)); else onDone();
           }}>ಉಳಿಸಿ</button>
           <button className="btn ghost" onClick={onClose}>ಹಿಂದೆ</button>
+          {admin && <button className="btn ghost del" style={{ marginLeft: 'auto' }} onClick={async () => {
+            if (!window.confirm(`"${r.name}" ಅವರನ್ನು ಭಕ್ತರ ಪಟ್ಟಿಯಿಂದ ಅಳಿಸಬೇಕೆ?\n(ಅವರ ಹಳೆಯ ರಸೀದಿಗಳು ಹಾಗೆಯೇ ಉಳಿಯುತ್ತವೆ.)`)) return;
+            const { error } = await sb.rpc('delete_devotee', { p_id: r.id });
+            if (error) setErr(errMsg(error)); else onDone();
+          }}>🗑 ಪಟ್ಟಿಯಿಂದ ಅಳಿಸಿ</button>}
         </div>
       </div>
     </div>
