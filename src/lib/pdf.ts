@@ -85,7 +85,7 @@ export async function nodesToPdf(nodes: HTMLElement[]): Promise<Blob> {
   for (let i = 0; i < nodes.length; i++) {
     const el = nodes[i];
     const w = el.offsetWidth, h = el.offsetHeight;
-    const canvas = await toCanvas(el, { pixelRatio: 2, backgroundColor: '#ffffff', width: w, height: h, fontEmbedCSS, style: { margin: '0', boxShadow: 'none', border: '0' } });
+    const canvas = await toCanvas(el, { pixelRatio: 2, backgroundColor: '#ffffff', width: w, height: h, fontEmbedCSS, style: { margin: '0', boxShadow: 'none', border: 'none', borderColor: '#ffffff', borderStyle: 'none' } });
     if (i > 0) pdf.addPage();
     pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', X, Y, Wmm, (h * Wmm) / w, undefined, 'FAST');
   }

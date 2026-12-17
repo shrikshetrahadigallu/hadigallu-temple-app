@@ -514,11 +514,11 @@ a{color:var(--navy2)}
 .lg .clockwarn{margin:0 auto}
 /* prasada address labels — temple format, one per page */
 .labels2{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
-.lab2{background:#fff;border:1px dashed #c9b48a;border-radius:6px;padding:18px 22px 22px;color:#111;font-family:"Noto Sans Kannada","Noto Sans",sans-serif;line-height:1.55}
+.lab2{background:#fff;border:1px dashed #c9b48a;border-radius:6px;padding:18px 22px 22px;color:#111;font-family:"Anek Kannada","Noto Sans Kannada",sans-serif;line-height:1.45}
 .lab2 .lt{font-size:13px;color:#333;margin:2px 0 4px}
 .lab2 .lc{text-align:center}
 .lab2 .lc.to{font-size:18.5px;margin-bottom:14px}
-.lab2 .lc.to b{font-size:19px}
+.lab2 .lc.to b{font-size:19px;font-weight:700}
 .lab2 .lc.fr{font-size:15px}
 .lab2 .lc.fr b{font-size:17px}
 .sheet.pdf-mode .labels2{display:block}

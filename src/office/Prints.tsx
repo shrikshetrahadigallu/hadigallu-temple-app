@@ -5,6 +5,11 @@ import { useOffice } from './Shell';
 import { Filter, fetchBookings, useDayChoice, useEventChoice } from './Register';
 import { deliverFile, deliverPdf, nodesToPdf, sheetToPdf } from '../lib/pdf';
 import { addrLines, fromLines, isAnnualOnly, labelsDocx } from '../lib/labels';
+import '@fontsource/anek-kannada/kannada-400.css';
+import '@fontsource/anek-kannada/kannada-600.css';
+import '@fontsource/anek-kannada/kannada-700.css';
+import '@fontsource/anek-kannada/latin-400.css';
+import '@fontsource/anek-kannada/latin-700.css';
 
 type View = 'sankalpa' | 'labels' | 'prasada';
 
