@@ -4,6 +4,7 @@ import { sb, errMsg } from '../lib/supabase';
 import { Group, Member, NAK, RASHI, Seva, Settings, TEvent, fmtDate, inr, ls, nakKn, rashiKn, todayIso } from '../lib/data';
 import { Devotee, GroupedSevaPicker, Pick, Qty, UpiQr, emptyDevotee } from '../components/Fields';
 import { DateChips, Stepper } from '../components/Wizard';
+import Credit from '../components/Credit';
 import { specialDays } from '../lib/special';
 
 type Done = { booking_no: string; total: number; ev: TEvent | null; date: string | null; d: Devotee; items: { name: string; price: number; qty: number }[]; utr: string; extra: number; post: boolean };
@@ -258,6 +259,7 @@ export default function Booking() {
         <p className="note wz-foot">
           {st?.whatsapp && <>ಸಹಾಯಕ್ಕೆ WhatsApp <a href={`https://wa.me/${st.whatsapp}`} target="_blank" rel="noopener">+{st.whatsapp}</a> · </>}<Link to="/office">ಕಚೇರಿ ಲಾಗಿನ್</Link>
         </p>
+        <Credit />
       </main>
 
       <div className="wz-bar">
@@ -389,6 +391,7 @@ function Success({ done, st, onAgain }: { done: Done; st: Settings | null; onAga
       </div>
       {wa && <a className="btn wa full" href={wa} target="_blank" rel="noopener">ಪಾವತಿ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ WhatsApp ಮಾಡಿ</a>}
       <button className="btn ghost full" onClick={onAgain}>ಇನ್ನೊಂದು ಬುಕಿಂಗ್ ಮಾಡಿ</button>
+      <Credit />
     </main>
   );
 }

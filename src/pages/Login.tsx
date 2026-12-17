@@ -1,3 +1,4 @@
+import Credit from '../components/Credit';
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
@@ -41,6 +42,7 @@ export default function Login() {
         </div>
       </form>
       <Link to="/" className="lg-back">← ಭಕ್ತರ ಸೇವಾ ಬುಕಿಂಗ್ ಪುಟ</Link>
+      <Credit />
     </div>
   );
 }
