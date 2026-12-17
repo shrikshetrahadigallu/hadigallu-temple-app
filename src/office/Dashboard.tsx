@@ -17,7 +17,8 @@ const daysTo = (iso: string) => Math.round((new Date(iso + 'T00:00:00').getTime(
 const isoUtc = (d: Date) => d.toISOString().slice(0, 10);
 
 export default function Dashboard() {
-  const { profile, events, sevas, groups, settings } = useOffice();
+  const { profile, events, sevas, groups, settings, reload } = useOffice();
+  const [opening, setOpening] = useState(false);
   const [rows, setRows] = useState<Booking[]>([]);
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(true);
@@ -80,6 +81,18 @@ export default function Dashboard() {
         <button className="btn ghost sm" onClick={() => { setLoading(true); load(); }}>↻ ನವೀಕರಿಸಿ</button>
       </div>
       {err && <p className="err">{err}</p>}
+      {settings.use_events && !events.some(e => e.booking_open && (!e.event_date || e.event_date >= today)) && (
+        <div className="dash-alert" role="alert">
+          <div><b>⚠ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ಈಗ ಮುಚ್ಚಿದೆ</b>
+            <span>ಭಕ್ತರ ಪುಟದಲ್ಲಿ “ಈಗ ಆನ್‌ಲೈನ್ ಬುಕಿಂಗ್ ತೆರೆದಿಲ್ಲ” ಎಂದು ಬರುತ್ತಿದೆ — ಮುಂದಿನ ದಿನಾಂಕದ ಯಾವ ಉತ್ಸವಕ್ಕೂ ಬುಕಿಂಗ್ ತೆರೆದಿಲ್ಲ.</span></div>
+          {upcoming[0] && <button className="btn" disabled={opening} onClick={async () => {
+            setOpening(true);
+            const { error } = await sb.from('events').update({ booking_open: true }).eq('id', upcoming[0].id);
+            if (error) setErr(errMsg(error)); else await reload();
+            setOpening(false);
+          }}>{opening ? '…' : `${upcoming[0].name_kn} ಬುಕಿಂಗ್ ತೆರೆಯಿರಿ`}</button>}
+        </div>
+      )}
 
       {/* Next events */}
       <div className="dash-next">
