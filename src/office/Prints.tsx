@@ -5,18 +5,18 @@ import { useOffice } from './Shell';
 import { Filter, fetchBookings, useDayChoice, useEventChoice } from './Register';
 import { deliverFile, deliverPdf, nodesToPdf, sheetToPdf } from '../lib/pdf';
 import { addrLines, fromLines, isAnnualOnly, labelsDocx } from '../lib/labels';
-import { annualPoojas } from '../lib/envelope';
-import AnnualEnvelopes from '../components/AnnualEnvelopes';
+import AnnualQueue from '../components/AnnualQueue';
+import SevaSummary, { sevaCsv, sevaTotals } from '../components/SevaSummary';
 import '@fontsource/anek-kannada/kannada-400.css';
 import '@fontsource/anek-kannada/kannada-600.css';
 import '@fontsource/anek-kannada/kannada-700.css';
 import '@fontsource/anek-kannada/latin-400.css';
 import '@fontsource/anek-kannada/latin-700.css';
 
-type View = 'sankalpa' | 'labels' | 'prasada';
+type View = 'sankalpa' | 'labels' | 'prasada' | 'seva';
 
 export default function Prints() {
-  const { settings, events, can } = useOffice();
+  const { settings, events, can, sevas, groups: sgroups } = useOffice();
   const [ev, setEv] = useEventChoice();
   const [day, setDay] = useDayChoice();
   const useEv = settings.use_events;
@@ -122,6 +122,7 @@ export default function Prints() {
             {can('prints') && <button aria-pressed={view === 'sankalpa'} onClick={() => setView('sankalpa')}>ಸಂಕಲ್ಪ ಪಟ್ಟಿ</button>}
             {can('prasada') && <button aria-pressed={view === 'prasada'} onClick={() => setView('prasada')}>ಪ್ರಸಾದ ಪಟ್ಟಿ</button>}
             {can('prints') && <button aria-pressed={view === 'labels'} onClick={() => setView('labels')}>ಪ್ರಸಾದ ವಿಳಾಸ ಲೇಬಲ್</button>}
+            {can('prints') && <button aria-pressed={view === 'seva'} onClick={() => setView('seva')}>ಸೇವಾವಾರು ಪಟ್ಟಿ</button>}
           </div>
         </div>
         <div className="tools">
@@ -138,7 +139,7 @@ export default function Prints() {
               const blob = view === 'labels'
                 ? await nodesToPdf([...sheetRef.current.querySelectorAll<HTMLElement>('.lab2')])
                 : await sheetToPdf(sheetRef.current);
-              const base = view === 'sankalpa' ? 'Sankalpa-patti' : 'Prasada-labels';
+              const base = view === 'sankalpa' ? 'Sankalpa-patti' : view === 'seva' ? 'Sevavaru-patti' : 'Prasada-labels';
               const tag = (event ? event.name_kn : day || 'all').replace(/[^\p{L}\p{N}]+/gu, '-');
               const name = `${base}-${tag}.pdf`;
               setPdf({ blob, name });
@@ -158,7 +159,7 @@ export default function Prints() {
           }}>{wordBusy ? 'ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' : '⬇ Word ಫೈಲ್'}</button>}
           <button className="btn ghost" onClick={() => window.print()}>🖨 ಪ್ರಿಂಟ್</button>
           {view === 'labels' && labels.some(b => b.prasada === 'post') && <button className="btn ghost" onClick={markSent}>✓ ಇವೆಲ್ಲ ಕಳುಹಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ</button>}
-          {can('prints') && <button className="btn ghost" onClick={csv}>⬇ Excel (CSV)</button>}
+          {can('prints') && <button className="btn ghost" onClick={() => (view === 'seva' ? sevaCsv(sevaTotals(live, sevas, sgroups), `Sevavaru-${(event ? event.name_kn : day || 'all').replace(/[^\p{L}\p{N}]+/gu, '-')}.csv`) : csv())}>⬇ Excel (CSV)</button>}
         </div>
         <p className="note">{view === 'labels'
           ? <>ಲೇಬಲ್: ಒಂದು ಪುಟಕ್ಕೆ ಒಂದು ವಿಳಾಸ (ನವರಾತ್ರಿ ರಿಜಿಸ್ಟರ್‌ನ ಮಾದರಿ). "⬇ Word ಫೈಲ್" — Word ನಲ್ಲಿ ತೆರೆದು ಪ್ರಿಂಟ್; "📄 PDF" — iPad/phone ನಲ್ಲಿ. {annualOut > 0 && <b>ವಾರ್ಷಿಕ ಪೂಜೆಯ {annualOut} ವಿಳಾಸ ಇಲ್ಲಿ ಸೇರಿಲ್ಲ — ಅವುಗಳ 12 ಲಕೋಟೆ ಕೆಳಗೆ ಇವೆ.</b>}</>
@@ -167,14 +168,7 @@ export default function Prints() {
         {msg && <p className="ok">{msg}</p>}
       </div>
 
-      {view === 'labels' && live.some(b => annualPoojas(b).length) && (
-        <div className="noprint env-list">
-          <h3 className="add-h">📮 ವಾರ್ಷಿಕ ಪೂಜೆ — 12 ಲಕೋಟೆ</h3>
-          {live.filter(b => annualPoojas(b).length).map(b => (
-            <div key={b.id} className="env-item"><div className="env-who"><b>{b.name}</b> <small className="mut">{b.receipt_no ? 'ರಸೀದಿ ' + rno(b.receipt_no) : b.booking_no}</small></div><AnnualEnvelopes b={b} compact /></div>
-          ))}
-        </div>
-      )}
+      {view === 'labels' && <AnnualQueue />}
       {view === 'prasada' ? (
         <>
           <div className="noprint pr-top">
@@ -212,6 +206,11 @@ export default function Prints() {
             )}
           </div>
         </>
+      ) : view === 'seva' ? (
+        <div className="sheet" ref={sheetRef}>
+          <div className="sh"><h2>{settings.temple_name}</h2><div>{title} — ಸೇವಾವಾರು ಪಟ್ಟಿ</div></div>
+          <SevaSummary rows={live} sevas={sevas} groups={sgroups} />
+        </div>
       ) : view === 'sankalpa' ? (
         <div className="sheet" ref={sheetRef} style={{ fontSize: size }}>
           <div className="sh"><h2>{settings.temple_name}</h2><div>{title} — ಸಂಕಲ್ಪ ಪಟ್ಟಿ</div><small className="mut">{live.length} ಕುಟುಂಬ · {people} ಹೆಸರು</small></div>

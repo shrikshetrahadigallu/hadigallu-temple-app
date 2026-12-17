@@ -34,6 +34,7 @@ class Q {
   constructor(private table: string) { this.rows = db[table] || []; }
   select() { return this; }
   eq(k: string, v: any) { this.filters.push(r => String(r[k]) === String(v)); return this; }
+  neq(k: string, v: any) { this.filters.push(r => String(r[k]) !== String(v)); return this; }
   gt(k: string, v: any) { this.filters.push(r => r[k] > v); return this; }
   in(k: string, vs: any[]) { this.filters.push(r => vs.includes(r[k])); return this; }
   or() { return this; }
@@ -62,6 +63,7 @@ export const sb: any = {
     if (name === 'next_receipt_no') return { data: 3, error: null };
     if (name === 'confirm_booking') return { data: 3, error: null };
     if (name === 'delete_bookings') return { data: 2, error: null };
+    if (name === 'set_env_printed') return { data: {}, error: null };
     if (name === 'set_prasada_given') return { data: new Date().toISOString(), error: null };
     return { data: 'b2', error: null };
   },

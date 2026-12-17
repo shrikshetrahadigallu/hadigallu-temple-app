@@ -9,6 +9,7 @@ import Shell from './office/Shell';
 import Register from './office/Register';
 import Counter from './office/Counter';
 import Receipt from './office/Receipt';
+import Dashboard from './office/Dashboard';
 import Prints from './office/Prints';
 import SettingsPage from './office/SettingsPage';
 import Devotees from './office/Devotees';
@@ -35,6 +36,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="receipt/:id" element={<Receipt />} />
             <Route path="print" element={<Prints />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="dashboard" element={<Dashboard />} />
             <Route path="devotees" element={<Devotees />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

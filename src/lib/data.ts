@@ -14,6 +14,7 @@ export type Booking = {
   status: 'pending' | 'confirmed' | 'cancelled'; receipt_no: number | null; receipt_at: string | null;
   prasada: 'post' | 'sent' | 'none'; note: string; cancel_note: string; created_at: string;
   prasada_given_at?: string | null;
+  env_printed?: Record<string, { at: string; by?: string }>;
 };
 export type Profile = { id: string; full_name: string; email: string | null; role: 'admin' | 'staff'; active: boolean; perms: string[] };
 /** Staff permissions (admin always has all). Keys match the database's has_perm(). */

@@ -63,6 +63,7 @@ export default function Shell() {
   if (!ctx) return <div className="wrap page"><div className="empty">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</div></div>;
 
   const all: [string, string, boolean, string][] = [
+    ['/office/dashboard', 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', ctx.isAdmin, 'chart'],
     ['/office', 'ರಿಜಿಸ್ಟರ್', ctx.can('register') || ctx.can('confirm'), 'list'],
     ['/office/new', 'ಕೌಂಟರ್', ctx.can('counter'), 'plus'],
     ['/office/devotees', 'ಭಕ್ತರು', ctx.can('devotees'), 'people'],
@@ -98,7 +99,7 @@ export default function Shell() {
         <div className="obody"><Outlet /></div>
         {nav.length > 1 && (
           <nav className="otabs" aria-label="ಮುಖ್ಯ ಮೆನು">
-            {nav.map(([to, label, , ic]) => <NavLink key={to} to={to} end><Icon n={ic} /><span>{label}</span></NavLink>)}
+            {nav.map(([to, label, , ic]) => <NavLink key={to} to={to} end><Icon n={ic} /><span>{to === '/office/dashboard' ? 'ಸಾರಾಂಶ' : label}</span></NavLink>)}
           </nav>
         )}
       </div>
@@ -130,6 +131,7 @@ function UserMenu({ name, admin }: { name: string; admin: boolean }) {
 }
 
 const ICONS: Record<string, string> = {
+  chart: 'M3 3v18h18M8 17v-5M13 17V8M18 17v-9',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   plus: 'M12 5v14M5 12h14',
   people: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M22 19v-1a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8',
