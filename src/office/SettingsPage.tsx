@@ -194,7 +194,7 @@ function StaffCard() {
           const me = p.id === profile.id;
           const ini = (p.full_name || p.email || '?').trim().split(/\s+/).map(w => [...w][0] || '').slice(0, 2).join('').toUpperCase();
           return (
-            <article key={p.id} className={'stf' + (p.active ? '' : ' off') + (saved === p.id ? ' saved' : '')}>
+            <article key={p.id} className={'stf' + (p.active ? '' : ' is-off') + (saved === p.id ? ' saved' : '')}>
               <header>
                 <span className="av" aria-hidden="true">{ini}</span>
                 <div className="who">
@@ -331,7 +331,7 @@ function SevaItem({ s, first, last, onMove, onSave }: {
   const dirty = v.name_kn !== s.name_kn || v.name_en !== s.name_en || v.price !== String(s.price);
   const flash = () => { setOk(true); setTimeout(() => setOk(false), 1600); };
   return (
-    <article className={'svc' + (s.active ? '' : ' off') + (ok ? ' saved' : '') + (dirty ? ' dirty' : '')}>
+    <article className={'svc' + (s.active ? '' : ' is-off') + (ok ? ' saved' : '') + (dirty ? ' dirty' : '')}>
       <div className="sv-ord">
         <button type="button" disabled={first} onClick={() => onMove(-1)} aria-label="ಮೇಲೆ ಸರಿಸಿ">▲</button>
         <button type="button" disabled={last} onClick={() => onMove(1)} aria-label="ಕೆಳಗೆ ಸರಿಸಿ">▼</button>
@@ -365,7 +365,7 @@ function EventItem({ e, gname, upd, onDel }: { e: TEvent; gname: string; upd: (e
   const [sure, setSure] = useState(false);
   const dirty = name !== e.name_kn || date !== (e.event_date || '');
   return (
-    <article className={'svc ev' + (e.booking_open ? '' : ' off') + (dirty ? ' dirty' : '')}>
+    <article className={'svc ev' + (e.booking_open ? '' : ' is-off') + (dirty ? ' dirty' : '')}>
       <div className="sv-main">
         <small className="tag">{gname}</small>
         <input className="in sv-kn" value={name} onChange={x => setName(x.target.value)} aria-label="ಉತ್ಸವದ ಹೆಸರು" />

@@ -457,7 +457,7 @@ a{color:var(--navy2)}
 /* staff accounts — cards (phone friendly) */
 .stf-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 .stf{position:relative;display:grid;gap:12px;border:1px solid #eadfc6;border-radius:16px;padding:14px;background:#fffdf8;transition:box-shadow .2s,border-color .2s}
-.stf.off{opacity:.7;background:#f6f3ec}
+.stf.is-off{opacity:.7;background:#f6f3ec}
 .stf.saved{border-color:#2f9e5b;box-shadow:0 0 0 3px rgba(47,158,91,.15)}
 .stf header{display:flex;align-items:center;gap:10px}
 .stf .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold);font-weight:700}
@@ -490,8 +490,8 @@ a{color:var(--navy2)}
 /* seva / utsava cards in settings */
 .sv-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
 .svc{position:relative;display:flex;gap:10px;border:1px solid #eadfc6;border-radius:16px;padding:12px;background:#fffdf8;transition:border-color .2s,box-shadow .2s}
-.svc.off{background:#f4f1ea}
-.svc.off .sv-kn{color:var(--mut)}
+.svc.is-off{background:#f4f1ea}
+.svc.is-off .sv-kn{color:var(--mut)}
 .svc.dirty{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.18)}
 .svc.saved{border-color:#2f9e5b;box-shadow:0 0 0 3px rgba(47,158,91,.15)}
 .sv-ord{display:grid;gap:6px;align-content:start}
