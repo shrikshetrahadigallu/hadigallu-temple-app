@@ -535,3 +535,14 @@ a{color:var(--navy2)}
   body.print-one .print-one-area{position:absolute;left:0;top:0;width:100%}
   body.print-one .print-one-area .lab2{border:0;padding:0;max-width:170mm;margin:12mm auto 0}
 }
+
+/* annual pooja envelopes */
+.env-card{display:grid;gap:12px;margin-block:12px}
+.env-card.compact{padding:0;border:0;box-shadow:none;background:none;margin:0}
+.env-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid #eadfc6;border-radius:14px;padding:12px;background:#fffdf8}
+.env-info{flex:1 1 320px;display:grid;gap:6px;min-width:0}
+.env-end{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.env-end .in{max-width:160px;min-height:40px}
+.env-prev{width:100%;max-width:560px;border:1px solid #e2d6b8;border-radius:8px;background:#fff;box-shadow:0 6px 18px -12px rgba(0,0,0,.3)}
+.env-list{display:grid;gap:12px;margin:8px 0 16px}
+.env-item{display:grid;gap:6px}

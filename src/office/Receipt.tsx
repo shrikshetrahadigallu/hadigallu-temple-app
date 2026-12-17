@@ -4,6 +4,7 @@ import { toBlob } from 'html-to-image';
 import { sb, errMsg } from '../lib/supabase';
 import { Booking, PAY, amountWords, fmtDate, fmtDateTime, inr, nakKn, rashiKn, rno } from '../lib/data';
 import { useOffice } from './Shell';
+import AnnualEnvelopes from '../components/AnnualEnvelopes';
 
 export default function Receipt() {
   const { id } = useParams();
@@ -115,6 +116,7 @@ export default function Receipt() {
           <button className="btn" onClick={() => window.print()}>🖨 ಪ್ರಿಂಟ್</button>
         </div>
       </div>
+      {b.status !== 'cancelled' && <AnnualEnvelopes b={b} />}
       <div className="rc" ref={ref}>
         {b.status === 'cancelled' && <div className="wm">ರದ್ದು</div>}
         <div className="rh"><div className="om lg-badge"><img src="/logo-256.png" alt="" width="256" height="256" decoding="sync" /></div><h2>{settings.temple_name}</h2><p>{settings.address}</p></div>

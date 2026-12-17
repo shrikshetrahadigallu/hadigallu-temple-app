@@ -5,6 +5,8 @@ import { useOffice } from './Shell';
 import { Filter, fetchBookings, useDayChoice, useEventChoice } from './Register';
 import { deliverFile, deliverPdf, nodesToPdf, sheetToPdf } from '../lib/pdf';
 import { addrLines, fromLines, isAnnualOnly, labelsDocx } from '../lib/labels';
+import { annualPoojas } from '../lib/envelope';
+import AnnualEnvelopes from '../components/AnnualEnvelopes';
 import '@fontsource/anek-kannada/kannada-400.css';
 import '@fontsource/anek-kannada/kannada-600.css';
 import '@fontsource/anek-kannada/kannada-700.css';
@@ -159,12 +161,20 @@ export default function Prints() {
           {can('prints') && <button className="btn ghost" onClick={csv}>⬇ Excel (CSV)</button>}
         </div>
         <p className="note">{view === 'labels'
-          ? <>ಲೇಬಲ್: ಒಂದು ಪುಟಕ್ಕೆ ಒಂದು ವಿಳಾಸ (ನವರಾತ್ರಿ ರಿಜಿಸ್ಟರ್‌ನ ಮಾದರಿ). "⬇ Word ಫೈಲ್" — Word ನಲ್ಲಿ ತೆರೆದು ಪ್ರಿಂಟ್; "📄 PDF" — iPad/phone ನಲ್ಲಿ. {annualOut > 0 && <b>ವಾರ್ಷಿಕ ಸೇವೆಯ {annualOut} ವಿಳಾಸ ಇಲ್ಲಿ ಸೇರಿಲ್ಲ — ಅವುಗಳ ಲೇಬಲ್ ಬೇರೆ ಮಾದರಿಯಲ್ಲಿ ಮುಂದೆ ಬರುತ್ತದೆ.</b>}</>
+          ? <>ಲೇಬಲ್: ಒಂದು ಪುಟಕ್ಕೆ ಒಂದು ವಿಳಾಸ (ನವರಾತ್ರಿ ರಿಜಿಸ್ಟರ್‌ನ ಮಾದರಿ). "⬇ Word ಫೈಲ್" — Word ನಲ್ಲಿ ತೆರೆದು ಪ್ರಿಂಟ್; "📄 PDF" — iPad/phone ನಲ್ಲಿ. {annualOut > 0 && <b>ವಾರ್ಷಿಕ ಪೂಜೆಯ {annualOut} ವಿಳಾಸ ಇಲ್ಲಿ ಸೇರಿಲ್ಲ — ಅವುಗಳ 12 ಲಕೋಟೆ ಕೆಳಗೆ ಇವೆ.</b>}</>
           : <>"📄 PDF" ಒತ್ತಿದರೆ A4 PDF ಫೈಲ್ ಸಿದ್ಧವಾಗುತ್ತದೆ — iPad/phone ನಲ್ಲಿ "Save to Files", WhatsApp ಅಥವಾ Print ಆರಿಸಬಹುದು.</>}</p>
         {err && <p className="err">{err}</p>}
         {msg && <p className="ok">{msg}</p>}
       </div>
 
+      {view === 'labels' && live.some(b => annualPoojas(b).length) && (
+        <div className="noprint env-list">
+          <h3 className="add-h">📮 ವಾರ್ಷಿಕ ಪೂಜೆ — 12 ಲಕೋಟೆ</h3>
+          {live.filter(b => annualPoojas(b).length).map(b => (
+            <div key={b.id} className="env-item"><div className="env-who"><b>{b.name}</b> <small className="mut">{b.receipt_no ? 'ರಸೀದಿ ' + rno(b.receipt_no) : b.booking_no}</small></div><AnnualEnvelopes b={b} compact /></div>
+          ))}
+        </div>
+      )}
       {view === 'prasada' ? (
         <>
           <div className="noprint pr-top">
