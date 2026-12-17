@@ -73,7 +73,7 @@ function loadFonts() {
     const f = [
       new FontFace('EnvAnek', 'url(/fonts/AnekKannada-Regular.ttf)', { weight: '400' }),
       new FontFace('EnvAnek', 'url(/fonts/AnekKannada-Bold.ttf)', { weight: '700' }),
-      new FontFace('EnvMono', 'url(/fonts/ShareTechMono.woff2)'),
+      new FontFace('EnvOcr', 'url(/fonts/OCRA.ttf)'), // OCR-A, same design as the Photoshop file's OCR A Std
     ];
     await Promise.all(f.map(x => x.load().then(y => document.fonts.add(y))));
   })().catch(e => { fontsReady = null; throw e; });
@@ -117,12 +117,9 @@ export async function drawEnvelope(to: EnvTo, side: string, endText: string): Pr
   g.font = '400 36px EnvAnek';
   const kn = g.measureText(side);
   g.fillText(side, kn.actualBoundingBoxLeft, 3);
-  g.font = '44.3px EnvMono';
-  const step = 31.3; let x = kn.actualBoundingBoxLeft + kn.actualBoundingBoxRight + 79;
-  for (const ch of endText) {
-    if (ch !== ' ') { const m = g.measureText(ch); g.fillText(ch, x + m.actualBoundingBoxLeft, 0); }
-    x += ch === ' ' ? 24.8 : step;
-  }
+  g.font = '41.9px EnvOcr';
+  const en = g.measureText(endText);
+  g.fillText(endText, kn.actualBoundingBoxLeft + kn.actualBoundingBoxRight + 78 + en.actualBoundingBoxLeft, 1);
   g.restore();
   return cv;
 }
