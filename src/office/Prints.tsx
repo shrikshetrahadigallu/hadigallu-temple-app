@@ -3,7 +3,8 @@ import { sb, errMsg } from '../lib/supabase';
 import { Booking, PAY, STATUS, fmtDate, fmtDateTime, nakKn, rashiKn, rno } from '../lib/data';
 import { useOffice } from './Shell';
 import { Filter, fetchBookings, useDayChoice, useEventChoice } from './Register';
-import { deliverPdf, sheetToPdf } from '../lib/pdf';
+import { deliverFile, deliverPdf, nodesToPdf, sheetToPdf } from '../lib/pdf';
+import { addrLines, fromLines, isAnnualOnly, labelsDocx } from '../lib/labels';
 
 type View = 'sankalpa' | 'labels' | 'prasada';
 
@@ -55,7 +56,12 @@ export default function Prints() {
   }, [live]);
   const people = live.reduce((a, b) => a + 1 + b.family.length, 0);
 
-  const labels = live.filter(b => b.prasada !== 'none' && b.address.trim() && (!onlyUnsent || b.prasada === 'post')).sort((a, b) => a.pincode.localeCompare(b.pincode));
+  const labelsAll = live.filter(b => b.prasada !== 'none' && b.address.trim() && (!onlyUnsent || b.prasada === 'post')).sort((a, b) => a.pincode.localeCompare(b.pincode));
+  // Annual (ವಾರ್ಷಿಕ) sevas get their own label design later — keep them out of these labels for now.
+  const annualOut = labelsAll.filter(isAnnualOnly).length;
+  const labels = labelsAll.filter(b => !isAnnualOnly(b));
+  const from = fromLines(settings);
+  const [wordBusy, setWordBusy] = useState(false);
 
   // Prasada collected at the temple (not by post)
   const prasadaAll = live.filter(b => b.prasada === 'none').sort((a, b) => a.name.localeCompare(b.name, 'kn'));
@@ -122,7 +128,9 @@ export default function Prints() {
             if (!sheetRef.current) return;
             setMaking(true); setErr(''); setMsg(''); setPdf(null);
             try {
-              const blob = await sheetToPdf(sheetRef.current);
+              const blob = view === 'labels'
+                ? await nodesToPdf([...sheetRef.current.querySelectorAll<HTMLElement>('.lab2')])
+                : await sheetToPdf(sheetRef.current);
               const base = view === 'sankalpa' ? 'Sankalpa-patti' : 'Prasada-labels';
               const tag = (event ? event.name_kn : day || 'all').replace(/[^\p{L}\p{N}]+/gu, '-');
               const name = `${base}-${tag}.pdf`;
@@ -133,11 +141,21 @@ export default function Prints() {
             setMaking(false);
           }}>{making ? 'PDF ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' : '📄 PDF'}</button>
           {pdf && <button className="btn ghost" onClick={() => deliverPdf(pdf.blob, pdf.name)}>📄 PDF ತೆರೆಯಿರಿ / ಹಂಚಿ</button>}
+          {view === 'labels' && labels.length > 0 && <button className="btn ghost" disabled={wordBusy} onClick={async () => {
+            setWordBusy(true); setErr('');
+            try {
+              const tag = (event ? event.name_kn : day || 'all').replace(/[^\p{L}\p{N}]+/gu, '-');
+              await deliverFile(await labelsDocx(labels, settings), `Prasada-labels-${tag}.docx`);
+            } catch (x) { setErr('Word ಫೈಲ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ: ' + errMsg(x)); }
+            setWordBusy(false);
+          }}>{wordBusy ? 'ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' : '⬇ Word ಫೈಲ್'}</button>}
           <button className="btn ghost" onClick={() => window.print()}>🖨 ಪ್ರಿಂಟ್</button>
           {view === 'labels' && labels.some(b => b.prasada === 'post') && <button className="btn ghost" onClick={markSent}>✓ ಇವೆಲ್ಲ ಕಳುಹಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ</button>}
           {can('prints') && <button className="btn ghost" onClick={csv}>⬇ Excel (CSV)</button>}
         </div>
-        <p className="note">"📄 PDF" ಒತ್ತಿದರೆ A4 PDF ಫೈಲ್ ಸಿದ್ಧವಾಗುತ್ತದೆ — iPad/phone ನಲ್ಲಿ "Save to Files", WhatsApp ಅಥವಾ Print ಆರಿಸಬಹುದು. ಲೇಬಲ್‌ಗಳು A4 ನಲ್ಲಿ ಎರಡು ಸಾಲಿನಲ್ಲಿ ಬರುತ್ತವೆ.</p>
+        <p className="note">{view === 'labels'
+          ? <>ಲೇಬಲ್: ಒಂದು ಪುಟಕ್ಕೆ ಒಂದು ವಿಳಾಸ (ನವರಾತ್ರಿ ರಿಜಿಸ್ಟರ್‌ನ ಮಾದರಿ). "⬇ Word ಫೈಲ್" — Word ನಲ್ಲಿ ತೆರೆದು ಪ್ರಿಂಟ್; "📄 PDF" — iPad/phone ನಲ್ಲಿ. {annualOut > 0 && <b>ವಾರ್ಷಿಕ ಸೇವೆಯ {annualOut} ವಿಳಾಸ ಇಲ್ಲಿ ಸೇರಿಲ್ಲ — ಅವುಗಳ ಲೇಬಲ್ ಬೇರೆ ಮಾದರಿಯಲ್ಲಿ ಮುಂದೆ ಬರುತ್ತದೆ.</b>}</>
+          : <>"📄 PDF" ಒತ್ತಿದರೆ A4 PDF ಫೈಲ್ ಸಿದ್ಧವಾಗುತ್ತದೆ — iPad/phone ನಲ್ಲಿ "Save to Files", WhatsApp ಅಥವಾ Print ಆರಿಸಬಹುದು.</>}</p>
         {err && <p className="err">{err}</p>}
         {msg && <p className="ok">{msg}</p>}
       </div>
@@ -200,15 +218,21 @@ export default function Prints() {
       ) : (
         <div className="sheet" ref={sheetRef}>
           {!labels.length ? <p className="mut">ಕಳುಹಿಸಬೇಕಾದ ವಿಳಾಸಗಳಿಲ್ಲ.</p> : (
-            <div className="labels">
+            <div className="labels2">
               {labels.map(b => (
-                <div className="lab" key={b.id}>
-                  <div className="t">To:</div>
-                  <b>{b.name}</b><br />
-                  <span style={{ whiteSpace: 'pre-line' }}>{b.address}</span>{b.pincode ? ` - ${b.pincode}` : ''}<br />
-                  {b.phone && <>M: {b.phone}</>}
-                  <div className="fr">From: {settings.temple_name}, {settings.address}{settings.whatsapp ? ` · Ph: +${settings.whatsapp}` : ''}</div>
-                </div>
+                <article className="lab2" key={b.id}>
+                  <div className="lt">To :</div>
+                  <div className="lc to">
+                    <b>{b.name}</b>
+                    {addrLines(b).map((l, i) => <div key={i}>{l}</div>)}
+                    {b.phone && <div>M : {b.phone}</div>}
+                  </div>
+                  <div className="lt">From :</div>
+                  <div className="lc fr">
+                    <b>{from[0]}</b>
+                    {from.slice(1).map((l, i) => <div key={i}>{l}</div>)}
+                  </div>
+                </article>
               ))}
             </div>
           )}

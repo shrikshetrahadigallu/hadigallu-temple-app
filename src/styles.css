@@ -512,3 +512,18 @@ a{color:var(--navy2)}
 .add-row{background:var(--sunk);border-radius:14px;padding:12px}
 .clockwarn{display:grid;gap:4px;background:#fbe5e3;color:#8a1c12;border:1.5px solid #e9a39b;border-radius:14px;padding:12px 14px;margin:10px auto;max-width:min(640px,calc(100vw - 24px));font-size:14.5px;line-height:1.45}
 .lg .clockwarn{margin:0 auto}
+/* prasada address labels — temple format, one per page */
+.labels2{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.lab2{background:#fff;border:1px dashed #c9b48a;border-radius:6px;padding:18px 22px 22px;color:#111;font-family:"Noto Sans Kannada","Noto Sans",sans-serif;line-height:1.55}
+.lab2 .lt{font-size:13px;color:#333;margin:2px 0 4px}
+.lab2 .lc{text-align:center}
+.lab2 .lc.to{font-size:18.5px;margin-bottom:14px}
+.lab2 .lc.to b{font-size:19px}
+.lab2 .lc.fr{font-size:15px}
+.lab2 .lc.fr b{font-size:17px}
+.sheet.pdf-mode .labels2{display:block}
+@media print{
+  .labels2{display:block}
+  .lab2{border:0;border-radius:0;padding:0;break-after:page;page-break-after:always;max-width:170mm;margin:12mm auto 0}
+  .lab2:last-child{break-after:auto;page-break-after:auto}
+}

@@ -74,3 +74,35 @@ export async function deliverPdf(blob: Blob, fileName: string): Promise<'shared'
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return 'downloaded';
 }
+
+/** One element per A4 page (used for address labels: one address per page, like the Word file). */
+export async function nodesToPdf(nodes: HTMLElement[]): Promise<Blob> {
+  const { jsPDF } = await import('jspdf');
+  await document.fonts?.ready;
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+  const fontEmbedCSS = nodes[0] ? await getFontEmbedCSS(nodes[0]).catch(() => undefined) : undefined;
+  const Wmm = 170, X = 20, Y = 22;
+  for (let i = 0; i < nodes.length; i++) {
+    const el = nodes[i];
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const canvas = await toCanvas(el, { pixelRatio: 2, backgroundColor: '#ffffff', width: w, height: h, fontEmbedCSS, style: { margin: '0', boxShadow: 'none', border: '0' } });
+    if (i > 0) pdf.addPage();
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', X, Y, Wmm, (h * Wmm) / w, undefined, 'FAST');
+  }
+  return pdf.output('blob');
+}
+
+/** Same as deliverPdf, for any file type (e.g. a Word .docx). */
+export async function deliverFile(blob: Blob, fileName: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const file = new File([blob], fileName, { type: blob.type });
+  const touch = navigator.maxTouchPoints > 1 && /iPad|iPhone|Macintosh|Android/i.test(navigator.userAgent);
+  if (touch && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return 'shared'; }
+    catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled'; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = fileName; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return 'downloaded';
+}
