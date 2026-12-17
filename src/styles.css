@@ -527,3 +527,11 @@ a{color:var(--navy2)}
   .lab2{border:0;border-radius:0;padding:0;break-after:page;page-break-after:always;max-width:170mm;margin:12mm auto 0}
   .lab2:last-child{break-after:auto;page-break-after:auto}
 }
+
+/* Print just one label from the ಭಕ್ತರು page */
+@media print{
+  body.print-one *{visibility:hidden}
+  body.print-one .print-one-area,body.print-one .print-one-area *{visibility:visible}
+  body.print-one .print-one-area{position:absolute;left:0;top:0;width:100%}
+  body.print-one .print-one-area .lab2{border:0;padding:0;max-width:170mm;margin:12mm auto 0}
+}

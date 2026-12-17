@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { sb, errMsg } from '../lib/supabase';
 import { Member, nakKn, rashiKn } from '../lib/data';
 import { Devotee, DevoteeFields } from '../components/Fields';
 import { useOffice } from './Shell';
+import { LabelCard } from '../components/LabelCard';
+import { fromLines, labelsDocx, LabelTo } from '../lib/labels';
+import { deliverFile, deliverPdf, nodesToPdf } from '../lib/pdf';
+import '@fontsource/anek-kannada/kannada-400.css';
+import '@fontsource/anek-kannada/kannada-700.css';
+import '@fontsource/anek-kannada/latin-400.css';
+import '@fontsource/anek-kannada/latin-700.css';
 
 type Row = Devotee & { id: string; updated_at: string };
 
@@ -15,6 +22,7 @@ export default function Devotees() {
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Row | null>(null);
+  const [labelFor, setLabelFor] = useState<LabelTo | null>(null);
 
   const load = useCallback(async () => {
     const { data, error } = await sb.from('devotees').select('*').order('name').limit(5000);
@@ -64,17 +72,21 @@ export default function Devotees() {
               <div className="acts">
                 <button className="btn ghost sm" onClick={() => setEditing(r)}>ವಿವರ ತಿದ್ದಿ</button>
                 {r.phone && can('counter') && <Link className="btn sm" to={`/office/new?phone=${r.phone}`}>+ ಕೌಂಟರ್ ಸೇವೆ</Link>}
+                <button className="btn ghost sm" disabled={!r.address.trim()} title={r.address.trim() ? '' : 'ವಿಳಾಸ ಇಲ್ಲ'}
+                  onClick={() => setLabelFor({ name: r.name, address: r.address, pincode: r.pincode, phone: r.phone || '' })}>🏷 ಲೇಬಲ್</button>
               </div>
             </article>
           ))}
         </div>
       )}
-      {editing && <EditDev admin={isAdmin} r={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); load(); }} />}
+      {editing && <EditDev admin={isAdmin} r={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); load(); }}
+        onLabel={d => setLabelFor(d)} />}
+      {labelFor && <LabelDlg to={labelFor} onClose={() => setLabelFor(null)} />}
     </main>
   );
 }
 
-function EditDev({ r, admin, onClose, onDone }: { r: Row; admin: boolean; onClose: () => void; onDone: () => void }) {
+function EditDev({ r, admin, onClose, onDone, onLabel }: { r: Row; admin: boolean; onClose: () => void; onDone: () => void; onLabel: (d: LabelTo) => void }) {
   const [d, setD] = useState<Devotee>({ name: r.name, phone: r.phone || '', gotra: r.gotra, nakshatra: r.nakshatra, rashi: r.rashi, family: r.family || [], address: r.address, pincode: r.pincode });
   const [err, setErr] = useState('');
   return (
@@ -94,11 +106,51 @@ function EditDev({ r, admin, onClose, onDone }: { r: Row; admin: boolean; onClos
             if (error) setErr(/duplicate/.test(error.message) ? 'ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಇನ್ನೊಬ್ಬ ಭಕ್ತರಿಗೆ ಈಗಾಗಲೇ ಇದೆ.' : errMsg(error)); else onDone();
           }}>ಉಳಿಸಿ</button>
           <button className="btn ghost" onClick={onClose}>ಹಿಂದೆ</button>
+          <button className="btn ghost" disabled={!d.address.trim()} title={d.address.trim() ? '' : 'ವಿಳಾಸ ಇಲ್ಲ'}
+            onClick={() => onLabel({ name: d.name.trim(), address: d.address, pincode: d.pincode, phone: d.phone })}>🏷 ಲೇಬಲ್</button>
           {admin && <button className="btn ghost del" style={{ marginLeft: 'auto' }} onClick={async () => {
             if (!window.confirm(`"${r.name}" ಅವರನ್ನು ಭಕ್ತರ ಪಟ್ಟಿಯಿಂದ ಅಳಿಸಬೇಕೆ?\n(ಅವರ ಹಳೆಯ ರಸೀದಿಗಳು ಹಾಗೆಯೇ ಉಳಿಯುತ್ತವೆ.)`)) return;
             const { error } = await sb.rpc('delete_devotee', { p_id: r.id });
             if (error) setErr(errMsg(error)); else onDone();
           }}>🗑 ಪಟ್ಟಿಯಿಂದ ಅಳಿಸಿ</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One devotee's prasada label: PDF / Word / print — same design as the ಪಟ್ಟಿಗಳು → ಲೇಬಲ್ page. */
+function LabelDlg({ to, onClose }: { to: LabelTo; onClose: () => void }) {
+  const { settings } = useOffice();
+  const ref = useRef<HTMLElement>(null);
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const from = fromLines(settings);
+  const base = 'Label-' + (to.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'bhakta');
+  useEffect(() => () => document.body.classList.remove('print-one'), []);
+  async function act(kind: 'pdf' | 'word') {
+    setBusy(kind); setErr('');
+    try {
+      if (kind === 'pdf') { if (ref.current) await deliverPdf(await nodesToPdf([ref.current]), base + '.pdf'); }
+      else await deliverFile(await labelsDocx([to], settings), base + '.docx');
+    } catch (x) { setErr((kind === 'pdf' ? 'PDF' : 'Word ಫೈಲ್') + ' ಮಾಡಲು ಆಗಲಿಲ್ಲ: ' + errMsg(x)); }
+    setBusy('');
+  }
+  return (
+    <div className="ov" role="dialog" aria-modal="true" aria-label="ಪ್ರಸಾದ ಲೇಬಲ್" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="dlg" style={{ maxWidth: 560 }}>
+        <h2>ಪ್ರಸಾದ ವಿಳಾಸ ಲೇಬಲ್</h2>
+        <div className="print-one-area"><LabelCard ref={ref} to={to} from={from} /></div>
+        {err && <p className="err">{err}</p>}
+        <div className="btns">
+          <button className="btn" disabled={!!busy} onClick={() => act('pdf')}>{busy === 'pdf' ? 'ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' : '📄 PDF'}</button>
+          <button className="btn ghost" disabled={!!busy} onClick={() => act('word')}>{busy === 'word' ? 'ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' : '⬇ Word ಫೈಲ್'}</button>
+          <button className="btn ghost" onClick={() => {
+            document.body.classList.add('print-one');
+            window.addEventListener('afterprint', () => document.body.classList.remove('print-one'), { once: true });
+            window.print();
+          }}>🖨 ಪ್ರಿಂಟ್</button>
+          <button className="btn ghost" onClick={onClose}>ಹಿಂದೆ</button>
         </div>
       </div>
     </div>

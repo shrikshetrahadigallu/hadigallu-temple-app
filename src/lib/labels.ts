@@ -50,7 +50,9 @@ function run(t: string, o: { b?: boolean; sz?: number } = {}) {
 function para(t: string, o: { b?: boolean; sz?: number; center?: boolean; pageBreakBefore?: boolean } = {}) {
   return '<w:p><w:pPr>' + (o.pageBreakBefore ? '<w:pageBreakBefore/>' : '') + (o.center ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + (t ? run(t, o) : '') + '</w:p>';
 }
-function labelDocXml(rows: Booking[], from: string[]) {
+/** Just what a label needs: works for a booking or a devotee from the ಭಕ್ತರು page. */
+export type LabelTo = Pick<Booking, 'name' | 'address' | 'pincode' | 'phone'>;
+function labelDocXml(rows: LabelTo[], from: string[]) {
   const body = rows.map((b, i) => [
     para('To :', { pageBreakBefore: i > 0, sz: 22 }),
     para(b.name, { center: true, b: true, sz: 28 }),
@@ -74,7 +76,7 @@ function obfuscate(font: ArrayBuffer, guid: string): Uint8Array {
 }
 const newGuid = () => '{' + crypto.randomUUID().toUpperCase() + '}';
 
-export async function labelsDocx(rows: Booking[], s: Settings): Promise<Blob> {
+export async function labelsDocx(rows: LabelTo[], s: Settings): Promise<Blob> {
   const JSZip = (await import('jszip')).default;
   const z = new JSZip();
   // Embed Anek Kannada (Regular + Bold) so the labels look right on any computer, even without the font installed.
