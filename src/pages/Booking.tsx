@@ -4,6 +4,7 @@ import { sb, errMsg } from '../lib/supabase';
 import { Group, Member, NAK, RASHI, Seva, Settings, TEvent, fmtDate, inr, ls, nakKn, rashiKn, todayIso } from '../lib/data';
 import { Devotee, GroupedSevaPicker, Pick, Qty, UpiQr, emptyDevotee } from '../components/Fields';
 import { DateChips, Stepper } from '../components/Wizard';
+import { specialDays } from '../lib/special';
 
 type Done = { booking_no: string; total: number; ev: TEvent | null; date: string | null; d: Devotee; items: { name: string; price: number; qty: number }[]; utr: string; extra: number; post: boolean };
 type Step = 0 | 1 | 2;
@@ -38,19 +39,23 @@ export default function Booking() {
   const [shake, setShake] = useState(0);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
+  const [dated, setDated] = useState<TEvent[]>([]);
+  const special = useMemo(() => specialDays(dated, todayIso()), [dated]);
   const topRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     (async () => {
       try {
         const today = todayIso();
-        const [a, b, c, e] = await Promise.all([
+        const [a, b, c, e, f] = await Promise.all([
           sb.from('settings').select('*').single(),
           sb.from('seva_groups').select('*').order('sort'),
           sb.from('sevas').select('*').eq('active', true).gt('price', 0).order('sort'),
           sb.from('events').select('*').eq('booking_open', true).or(`event_date.is.null,event_date.gte.${today}`).order('event_date', { ascending: true, nullsFirst: false }),
+          sb.from('events').select('*').gte('event_date', today).order('event_date'),
         ]);
-        for (const r of [a, b, c, e]) if (r.error) throw r.error;
+        for (const r of [a, b, c, e, f]) if (r.error) throw r.error;
+        setDated(f.data as TEvent[]);
         setSt(a.data as Settings); setGroups(b.data as Group[]); setSevas(c.data as Seva[]);
         const evs = (e.data as TEvent[]).slice(0, 6);
         setEvents(evs);
@@ -192,7 +197,7 @@ export default function Booking() {
               {needDate && (
                 <section className="wz-card">
                   <h3 className="wz-t">ಸೇವೆಯ ದಿನಾಂಕ</h3>
-                  <DateChips value={date} onChange={setDate} />
+                  <DateChips value={date} onChange={setDate} special={special} />
                 </section>
               )}
               {ev?.note && <p className="note">{ev.note}</p>}

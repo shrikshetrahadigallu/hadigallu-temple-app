@@ -36,6 +36,7 @@ class Q {
   eq(k: string, v: any) { this.filters.push(r => String(r[k]) === String(v)); return this; }
   neq(k: string, v: any) { this.filters.push(r => String(r[k]) !== String(v)); return this; }
   gt(k: string, v: any) { this.filters.push(r => r[k] > v); return this; }
+  gte(k: string, v: any) { this.filters.push(r => r[k] != null && r[k] >= v); return this; }
   in(k: string, vs: any[]) { this.filters.push(r => vs.includes(r[k])); return this; }
   or() { return this; }
   like(k: string, v: string) { const t = v.replace(/%/g, ''); this.filters.push(r => String(r[k] || '').includes(t)); return this; }

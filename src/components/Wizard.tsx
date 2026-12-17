@@ -1,5 +1,6 @@
 import { RefObject, useMemo, useRef } from 'react';
 import { todayIso } from '../lib/data';
+import type { Special } from '../lib/special';
 
 export const WD = ['ಭಾನು', 'ಸೋಮ', 'ಮಂಗಳ', 'ಬುಧ', 'ಗುರು', 'ಶುಕ್ರ', 'ಶನಿ'];
 export const MON = ['ಜನ', 'ಫೆಬ್ರ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿ', 'ಮೇ', 'ಜೂನ್', 'ಜುಲೈ', 'ಆಗ', 'ಸೆಪ್ಟೆಂ', 'ಅಕ್ಟೋ', 'ನವೆಂ', 'ಡಿಸೆಂ'];
@@ -32,27 +33,49 @@ export function Stepper({ steps, step, go, navRef }: { steps: string[]; step: nu
   );
 }
 
-export function DateChips({ value, onChange, allowPast }: { value: string; onChange: (v: string) => void; allowPast?: boolean }) {
+const SP_ICON: Record<string, string> = { sank: '☀', full: '🌕', new: '🌑', event: '✦' };
+const short = (s: Special) => (s.kind === 'sank' ? 'ಸಂಕ್ರಮಣ' : s.label);
+
+export function DateChips({ value, onChange, allowPast, special }: { value: string; onChange: (v: string) => void; allowPast?: boolean; special?: Map<string, Special[]> }) {
   const days = useMemo(() => nextDays(14), []);
   const inList = days.some(x => x.iso === value);
   const pickRef = useRef<HTMLInputElement>(null);
+  const upcoming = useMemo(() => (special ? [...special.entries()].filter(([d]) => d >= todayIso()).sort(([a], [b]) => a.localeCompare(b)).slice(0, 7) : []), [special]);
+  const valSp = special?.get(value);
   return (
-    <div className="wz-dates" role="radiogroup" aria-label="ಸೇವೆಯ ದಿನಾಂಕ">
-      {days.map(({ iso: v, d }, i) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} className={'dt' + (value === v ? ' on' : '')} onClick={() => onChange(v)}>
-          <small>{i === 0 ? 'ಇಂದು' : i === 1 ? 'ನಾಳೆ' : WD[d.getDay()]}</small>
-          <b>{d.getDate()}</b>
-          <small>{MON[d.getMonth()]}</small>
-        </button>
-      ))}
-      <label className={'dt more' + (value && !inList ? ' on' : '')}>
-        <small>{value && !inList ? WD[new Date(value + 'T00:00:00').getDay()] : 'ಬೇರೆ'}</small>
-        <b>{value && !inList ? new Date(value + 'T00:00:00').getDate() : '📅'}</b>
-        <small>{value && !inList ? MON[new Date(value + 'T00:00:00').getMonth()] : 'ದಿನ'}</small>
-        <input ref={pickRef} type="date" min={allowPast ? undefined : todayIso()} value={value} aria-label="ಬೇರೆ ದಿನ ಆರಿಸಿ" onChange={e => onChange(e.target.value)}
-          onClick={() => { try { pickRef.current?.showPicker(); } catch { /* older browsers open on tap */ } }} />
-      </label>
+    <div className="wz-dwrap">
+      <div className="wz-dates" role="radiogroup" aria-label="ಸೇವೆಯ ದಿನಾಂಕ">
+        {days.map(({ iso: v, d }, i) => {
+          const sp = special?.get(v);
+          return (
+            <button key={v} type="button" role="radio" aria-checked={value === v} className={'dt' + (value === v ? ' on' : '') + (sp ? ' sp sp-' + sp[0].kind : '')} onClick={() => onChange(v)}
+              title={sp?.map(x => x.label).join(', ')}>
+              <small>{i === 0 ? 'ಇಂದು' : i === 1 ? 'ನಾಳೆ' : WD[d.getDay()]}</small>
+              <b>{d.getDate()}</b>
+              <small>{MON[d.getMonth()]}</small>
+              {sp && <em>{SP_ICON[sp[0].kind]} {short(sp[0])}</em>}
+            </button>
+          );
+        })}
+        <label className={'dt more' + (value && !inList ? ' on' : '')}>
+          <small>{value && !inList ? WD[new Date(value + 'T00:00:00').getDay()] : 'ಬೇರೆ'}</small>
+          <b>{value && !inList ? new Date(value + 'T00:00:00').getDate() : '📅'}</b>
+          <small>{value && !inList ? MON[new Date(value + 'T00:00:00').getMonth()] : 'ದಿನ'}</small>
+          <input ref={pickRef} type="date" min={allowPast ? undefined : todayIso()} value={value} aria-label="ಬೇರೆ ದಿನ ಆರಿಸಿ" onChange={e => onChange(e.target.value)}
+            onClick={() => { try { pickRef.current?.showPicker(); } catch { /* older browsers open on tap */ } }} />
+        </label>
+      </div>
+      {valSp && <p className="wz-spnote">{valSp.map(x => SP_ICON[x.kind] + ' ' + x.label).join(' · ')} — ವಿಶೇಷ ದಿನ</p>}
+      {upcoming.length > 0 && (
+        <div className="wz-sprow">
+          <span>ವಿಶೇಷ ದಿನಗಳು:</span>
+          {upcoming.map(([d, sp]) => {
+            const dt = new Date(d + 'T00:00:00');
+            return <button key={d} type="button" className={'spb sp-' + sp[0].kind + (value === d ? ' on' : '')} onClick={() => onChange(d)}>
+              {SP_ICON[sp[0].kind]} {sp[0].label} <small>{dt.getDate()} {MON[dt.getMonth()]}</small></button>;
+          })}
+        </div>
+      )}
     </div>
   );
 }
-

@@ -6,6 +6,7 @@ import { useOffice } from './Shell';
 import { EventSelect, useEventChoice } from './Register';
 import { Devotee, DevoteeFields, GroupedSevaPicker, Qty, UpiQr, emptyDevotee } from '../components/Fields';
 import { DateChips, Stepper } from '../components/Wizard';
+import { specialDays } from '../lib/special';
 
 type Step = 0 | 1 | 2;
 const STEPS = ['ಸೇವೆ', 'ಭಕ್ತರು', 'ಪಾವತಿ'];
@@ -17,6 +18,7 @@ const MODES = [
 
 export default function Counter() {
   const { events, sevas, groups, settings } = useOffice();
+  const special = useMemo(() => specialDays(events, todayIso()), [events]);
   const useEv = settings.use_events;
   const nav = useNavigate();
   const [evSel, setEvSel] = useEventChoice();
@@ -126,7 +128,7 @@ export default function Counter() {
               {!ev?.event_date && (
                 <section className="wz-card">
                   <h3 className="wz-t">ಸೇವೆಯ ದಿನಾಂಕ</h3>
-                  <DateChips value={date} onChange={setDate} allowPast />
+                  <DateChips value={date} onChange={setDate} allowPast special={special} />
                 </section>
               )}
               <section className="wz-card wz-sevas">

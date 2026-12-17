@@ -612,3 +612,18 @@ a{color:var(--navy2)}
 .up-n{text-align:right;font-size:20px;font-weight:800;color:var(--navy)}
 .dash-alert{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fdecd8;border:1.5px solid #f0b77c;color:#7a3a06;border-radius:16px;padding:14px 16px}
 .dash-alert div{display:grid;gap:3px;flex:1 1 280px}.dash-alert span{font-size:14px}
+/* special days on the date chips */
+.wz-dwrap{display:grid;gap:8px}
+.wz-dates .dt.sp{width:78px;padding-bottom:6px}
+.wz-dates .dt em{font-style:normal;font-size:10.5px;font-weight:700;white-space:nowrap;margin-top:3px;padding:1px 6px;border-radius:99px;background:#fff3d6;color:#8a5a00}
+.wz-dates .dt.sp-sank{border-color:#e0b25a;background:#fffaf0}.wz-dates .dt.sp-sank em{background:#fde2c4;color:#8a3a06}
+.wz-dates .dt.sp-new em{background:#e6e7ef;color:#2c3150}
+.wz-dates .dt.sp-full em{background:#fff1c9;color:#7a5600}
+.wz-dates .dt.on em{background:rgba(255,255,255,.18);color:#fff}
+.wz-spnote{margin:0;font-size:13.5px;font-weight:700;color:var(--mar)}
+.wz-sprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wz-sprow>span{font-size:13px;color:var(--mut);font-weight:600}
+.spb{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.spb small{color:var(--mut);font-weight:500;margin-left:2px}
+.spb.sp-sank{border-color:#e0b25a;background:#fffaf0}
+.spb.on{background:var(--navy);border-color:var(--navy);color:#fff}.spb.on small{color:#d9cfb6}
