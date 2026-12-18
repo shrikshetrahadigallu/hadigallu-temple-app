@@ -63,7 +63,8 @@ export const dmy = (d: Date) => `${String(d.getUTCDate()).padStart(2, '0')}-${St
 const TO_COL = '#0f0047', FROM_COL = '#510f0f', SIDE_COL = '#9a9a9a';
 export const FROM_LINES = ['ಶ್ರೀ ಅಭಯಲಕ್ಷ್ಮೀನೃಸಿಂಹ ದೇವಸ್ಥಾನ ಹಾದಿಗಲ್ಲು', 'ತೀರ್ಥಹಳ್ಳಿ ತಾ. ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆ – 577 422'];
 const PAGE_W = 2480, ENV_H = 1240;          // A4 width; only the top (envelope) part is drawn
-const CX = 1240;                             // everything is centred on the page
+const CX = 1240;
+const SHIFT_UP = Math.round((10 / 25.4) * 300); // 1 cm at 300 dpi = 118 px
 const NAME = { size: 67.6, base: 343 }, LINE = { size: 59, pitch: 104 };
 const FROM1 = { size: 73.6, base: 926 }, FROM2 = { size: 65.3, gap: 100 }, FROM_AFTER_TO = 168;
 
@@ -91,6 +92,8 @@ export async function drawEnvelope(to: EnvTo, side: string, endText: string): Pr
   const cv = document.createElement('canvas'); cv.width = PAGE_W; cv.height = ENV_H;
   const g = cv.getContext('2d')!;
   g.fillStyle = '#fff'; g.fillRect(0, 0, PAGE_W, ENV_H);
+  // Everything sits 1 cm higher than the Photoshop file: on the 7×4 envelope the last line was getting cut.
+  g.translate(0, -SHIFT_UP);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
 
   // To — name, address lines, mobile
