@@ -1,4 +1,4 @@
-// Kelsa lekka: login and storage on the temple's Supabase project.
+// Lekka Pustaka: login and storage on the temple's Supabase project.
 // Gives the page the small "db" and "downloads" interface it uses:
 //   db.collection(c).onSnapshot(cb, err), db.collection(c).doc().id, db.doc('c/id').set(v) / .delete()
 // Everything is in one table, kelsa_docs (col, id, data). Only an active admin can read or write it (RLS).
@@ -13,8 +13,8 @@
     if (!session) return lock('Log in with your temple office account.', true);
     const { data, error } = await sb.from('profiles').select('full_name,role,active').eq('id', session.user.id).single();
     if (error) { if (!isOpen) { lock('Could not connect. Check the internet; trying again…', false); setTimeout(() => check(session), 5000); } return; }
-    if (!data.active || data.role !== 'admin') return lock('This account cannot open Kelsa lekka. Only the admin can.', false);
-    window.kelsaName = (data.full_name || '').trim().split(/\s+/)[0];
+    if (!data.active || data.role !== 'admin') return lock('This account cannot open Lekka Pustaka. Only the admin can.', false);
+    window.lekkaName = (data.full_name || '').trim().split(/\s+/)[0];
     $('lock').hidden = true; $('lpw').value = '';
     if (isOpen) load(); else { isOpen = true; opened(); }
   }
@@ -73,5 +73,5 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' })); a.download = filename;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   } };
-  window.kelsa = { use: async n => { await open; return n === 'db' ? db : downloads; } };
+  window.lekka = { use: async n => { await open; return n === 'db' ? db : downloads; } };
 })();
