@@ -17,5 +17,5 @@
 
 ## Lekka Pustaka (`public/lekka/`)
 Daily accounts, workers and construction register, admin login only. Plain HTML/JS, no build step; opens at `/lekka/` (`/kelsa/` forwards there)
-and at the root of `lekka.shrikshetrahadigallu.com` (redirect in `index.html`).
+and at the root of `lekkapustaka.shrikshetrahadigallu.com` (redirect in `index.html`).
 Data: table `kelsa_docs` (`supabase/migrations/2026-12-20_kelsa_lekka.sql`). `supabase.js` is a copy of supabase-js's UMD build.
