@@ -14,3 +14,8 @@
 
 ## Local
 `npm install` → `npm run dev`
+
+## Kelsa lekka (`public/kelsa/`)
+Construction work register, admin login only. Plain HTML/JS, no build step; opens at `/kelsa/`
+and at the root of `kelsa.shrikshetrahadigallu.com` (redirect in `index.html`).
+Data: table `kelsa_docs` (`supabase/migrations/2026-12-20_kelsa_lekka.sql`). `supabase.js` is a copy of supabase-js's UMD build.

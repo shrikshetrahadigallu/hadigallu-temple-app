@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelsa lekka</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4a1c43">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/kelsa/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12070f;--card:#23131f;--ink:#fbf1f8;--mut:#bfa5b8;--line:#ffffff17;--fill:#ffffff17;--acc:#f7a3e6;--due:#ffa58f;--btn:#f08ada;--on:#2b0824;--sky:#45204a;--gnd:#4b3038;--ye:#f08ada;--ok:#6fdc97;--se:"Instrument Serif",Georgia,serif}
+html{background:var(--bg)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(130% 520px at 55% -60px,#6a2a60,#3a1636 45%,transparent) no-repeat var(--bg);color:var(--ink);font:16px/1.4 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Noto Sans Kannada",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .15s,opacity .15s}
+button:active{opacity:.6;transform:scale(.97)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.w{max-width:640px;margin:auto;padding-inline:16px}
+h1{font:400 42px/1.05 var(--se);letter-spacing:-.01em;margin:0}
+h2{font-size:18px;font-weight:600;margin:28px 4px 10px}
+.mut{color:var(--mut);font-size:14px;margin:0 4px}
+.card{background:linear-gradient(170deg,#2f1a2a,#1d0f1a);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:0 14px;position:relative;min-height:66px}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:66px;height:1px;background:var(--line)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px}
+.av.sq{border-radius:11px}.av svg{width:22px}
+.t{flex:1;text-align:start;padding:11px 0;overflow-wrap:anywhere}
+.t b{display:block;font-weight:600}.t span{display:block;color:var(--mut);font-size:14px;margin-top:1px}
+.amt{font-weight:600;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amt small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:1px}
+.go{background:var(--btn);color:var(--on);border-radius:14px;padding:0 20px;min-height:50px;font-weight:600;width:100%}
+.empty{padding:28px 22px;text-align:center}.empty b{font-size:20px}.empty p{margin:6px 0 18px;color:var(--mut)}
+.wide{width:100%;color:var(--acc);font-weight:600;min-height:54px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#lock{position:fixed;inset:0;z-index:5;overflow:auto;display:grid;place-items:center;padding:20px;background:radial-gradient(130% 520px at 50% -60px,#6a2a60,#3a1636 45%,transparent) no-repeat var(--bg)}
+#lock>div{width:min(400px,100%);text-align:center}#lock img{width:84px;height:84px;margin:auto;display:block;border-radius:50%;background:#fff}#lock h1{margin:16px 0 6px}#lock form{display:grid;gap:12px;text-align:start;padding:22px 0}
+#lock input{width:100%;min-height:52px;border-radius:14px;border:1px solid #ffffff3d;background:#ffffff14;padding:0 14px;font-size:16px;margin-top:4px}#lerr{color:var(--due);margin:0}#lock .go:disabled{opacity:.5}
+.out{display:flex;align-items:center;justify-content:center;color:var(--acc);font-weight:600;min-height:54px;text-decoration:none}
+</style></head><body>
+<div id="lock"><div><img src="/logo-256.png" alt=""><h1>Kelsa lekka</h1><p id="lmsg" role="status" style="margin:0;color:#dcc2d5">Opening…</p>
+<form id="lform" hidden><label>Email<input id="lemail" type="email" autocomplete="username" required></label><label>Password<input id="lpw" type="password" autocomplete="current-password" required></label><p id="lerr" role="alert"></p><button class="go" id="lgo">Log in</button></form>
+<button class="wide" id="lout" hidden>Log out</button></div></div>
+<style>
+header .w{display:flex;justify-content:space-between;align-items:center;min-height:76px;padding-top:14px}
+#plus{width:44px;height:44px;border-radius:50%;background:var(--btn);color:var(--on);display:grid;place-items:center}#plus svg{width:24px}
+#msg{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;font-weight:500}
+#p-day{margin-inline:-16px}#p-day>*{max-width:608px;margin-inline:auto;width:calc(100% - 32px)}
+#p-day>.scene{max-width:none;width:100%;border-radius:26px 26px 0 0;background:linear-gradient(var(--sky) calc(100% - 46px),var(--gnd) 0);margin-bottom:-26px;padding-bottom:26px}
+.scene>*{max-width:640px;margin:auto}
+.dn{display:flex;align-items:center;gap:8px;padding:22px 16px 0}
+.dn>button{width:44px;height:44px;border-radius:50%;background:light-dark(#ffffffa6,#ffffff1f);display:grid;place-items:center}.dn svg{width:20px;stroke-width:2.6}
+.dl{position:relative;flex:1;border-radius:12px;cursor:pointer}.dl b{display:block;font:400 42px/1.05 var(--se)}.dl span{font-size:15px}
+.dl:focus-within{outline:3px solid var(--acc);outline-offset:4px}
+#date{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+#house svg{width:100%;stroke:none}
+#house text{font-size:13px;font-weight:700;fill:var(--ink)}
+#p-day>.sheet{position:relative;max-width:none;width:100%;background:var(--bg);border-radius:26px 26px 0 0;padding:16px 16px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 14px;scrollbar-width:none}
+.chips button{flex:none;background:var(--card);border-radius:22px;padding:0 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}.chips i{width:11px;height:11px;border-radius:50%}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bt{position:relative;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c,#f08ada) 26%,#23131f),#1d0f1a);border-radius:22px;padding:14px 16px;min-height:118px;text-align:start;display:flex;flex-direction:column;justify-content:space-between;font-size:15px;font-weight:500}
+#tiles .bt:last-child{grid-column:1/-1}.bt b{display:block;font:400 clamp(30px,9vw,38px)/1.05 var(--se);font-variant-numeric:tabular-nums}
+.bt>span:first-child{padding-inline-end:36px}.bt .pl{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:#ffffff1f;display:grid;place-items:center}.pl svg{width:19px;stroke-width:2.4}
+.bt.wk{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}
+.wk b{font-size:72px;line-height:.9}
+.wall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wall button{font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:104px;border-radius:12px}
+.wall u{display:block;width:13px;min-height:5px;border-radius:7px;background:#8d4c80;margin-bottom:5px}
+.wall [aria-pressed=true] u{background:var(--btn)}
+.wall em{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:600}
+.wall [aria-pressed=true] em{background:#fff;color:#2b0824}
+.st{display:flex;align-items:center;background:var(--fill);border-radius:22px;flex:none}
+.st button{width:40px;font-size:22px;font-weight:500;line-height:1}.st .half{font-size:17px;width:38px}
+.st output{min-width:24px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.st .add{background:var(--btn);color:var(--on);border-radius:50%;width:44px}
+</style>
+<header><div class="w"><h1 id="ttl">Today</h1><button id="plus" aria-label="Add" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></header>
+<main class="w" data-t="home"><div id="msg" role="status"><span id="msgt">Loading your records…</span></div>
+<style>
+.hi{padding:26px 4px 18px}.hi span{color:#ffc48a;font-size:14px;font-weight:600}.hi h1{font-size:clamp(40px,11.500vw,58px);margin:4px 0 8px}.hi p{margin:0;color:#dcc2d5}
+#hg>*{margin:0}#hg{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#hg .card{padding:16px}#hg .s2{grid-column:1/-1}#hg h2{margin:0 0 2px}#hg .list{padding:16px 0 0}#hg .list>h2,#hg .list>.mut{padding:0 16px;margin-inline:0}
+.hh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;align-items:start}
+.num{font:400 clamp(50px,15vw,66px)/1 var(--se);font-variant-numeric:tabular-nums}
+.sw{display:flex;background:#0000004d;border-radius:22px;padding:3px}.sw button,.fl button{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:600}
+.sw [aria-pressed=true],.fl [aria-pressed=true]{background:linear-gradient(#ffb5ec,#ea79d2);color:#2b0824}
+.fl{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 6px;padding:0 16px;scrollbar-width:none}.sw button{padding:0 11px}.fl button{flex:none;border:1px solid var(--line);background:#ffffff0d}
+#ch{height:220px;touch-action:pan-y}#ch svg{stroke:none;width:100%;height:220px;overflow:visible}#ch text{font-size:13px;fill:#bfa5b8}#ch .tp{fill:#fff;font-weight:600}
+#ch .rv{animation:rv 1.100s cubic-bezier(.3,.7,.2,1) both;transform-origin:0 0}@keyframes rv{from{transform:scaleX(0)}}
+#ch .br{animation:br .6s cubic-bezier(.2,.9,.3,1) both;transform-box:fill-box;transform-origin:50% 100%}@keyframes br{from{transform:scaleY(0)}}
+.k{display:flex;flex-direction:column;gap:4px;min-height:132px;text-align:start;font-size:14px}.k b{font:400 34px/1.1 var(--se)}.k small{color:var(--mut);font-size:13px;margin-top:auto}
+.k svg{stroke:#f08ada;width:100%;height:30px;stroke-width:2}
+.gz{display:grid;justify-items:center}.gz svg{width:min(250px,100%);stroke-width:13;stroke:#ffffff17}.gz .g{stroke:#f08ada;animation:gz 1.200s cubic-bezier(.3,.7,.2,1) both}@keyframes gz{from{stroke-dasharray:0 200}}
+.gz b{font:400 52px/1 var(--se);margin-top:-56px}.gz span{color:var(--mut);font-size:14px;margin-top:4px;text-align:center}
+.wp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;text-align:start;padding:9px 0;font-size:15px;font-weight:500}.wp i{grid-column:1/-1;height:7px;border-radius:4px;background:#ffffff17;overflow:hidden}.wp u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#b04d9b,#ffb5ec)}
+section:not([hidden]){animation:sec .5s cubic-bezier(.2,.8,.2,1)}@keyframes sec{from{opacity:0;transform:translateY(14px)}}
+@media(min-width:960px){#hg{grid-template-columns:repeat(4,minmax(0,1fr))}#hg .hero{grid-column:span 3}#hg .gzc{grid-column:span 1}#hg .h2{grid-column:span 2}#hg .hero,#hg .gzc{padding:20px}#ch,#ch svg{height:270px}}
+</style>
+<section id="p-home"><div class="hi"><span id="hd"></span><h1 id="hn"></h1><p id="hs"></p></div>
+<div id="hg" hidden><div class="card s2 hero"><div class="hh"><div><span class="mut" style="margin:0" id="hl"></span><div class="num" id="hv"></div><span class="mut" style="margin:0" id="hx"></span></div><div class="sw" role="group" aria-label="Chart shows"><button data-hm="sp">Spent</button><button data-hm="hj">Attendance</button></div></div><div class="fl" id="hf" role="group" aria-label="Filter by work"></div><div id="ch"></div></div>
+<div class="card s2 gzc"><h2>Work progress</h2><div class="gz" id="gz"></div><div id="gw"></div></div>
+<button class="card k" data-tab="day" id="k1"></button><button class="card k" data-tab="people" id="k2"></button><button class="card k" data-tab="people" id="k3"></button><button class="card k" data-new="measures" id="k4"></button>
+<div class="card list s2 h2" id="need"></div><div class="card list s2 h2" id="late"></div></div></section>
+<section id="p-day"><div class="scene"><div class="dn"><label class="dl"><b id="dayname"></b><span id="daysub"></span><input type="date" id="date" aria-label="Choose date"></label><button id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="house"></div></div>
+<div class="sheet"><div class="chips" id="chips"></div><div class="bento"><div class="bt wk"><div id="daytot"></div><div class="wall" id="wall" role="group" aria-label="People on site, 7 days"></div></div></div><div class="bento" id="tiles" style="margin-top:10px"></div></div>
+<div id="s-att"><h2>Attendance</h2><div class="card" id="att"></div></div>
+<div id="sqs"><h2>Sq ft work</h2><div class="card" id="dsq"></div></div>
+<div id="s-pay"><h2>Payments</h2><div class="card" id="dpay"></div></div>
+<div id="s-mac"><h2>JCB, Hitachi</h2><div class="card" id="dmac"></div></div>
+<div id="s-mat"><h2>Material received</h2><div class="card" id="dmat"></div></div>
+<div class="card" style="margin-top:28px"><button class="wide" id="copy">Copy day report</button></div><p class="mut" style="margin-top:8px">Copies this day as text, ready to paste in WhatsApp.</p></section>
+<section id="p-people" hidden><div class="card" id="ppl"></div></section>
+<style>
+.sr{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:13px;padding:0 12px;color:var(--mut);margin-bottom:14px}.sr svg{width:19px;flex:none}
+.sr:focus-within{outline:2px solid var(--acc)}
+#q{flex:1;border:0;background:none;min-height:44px;color:var(--ink);outline:0}
+#matsum{margin-bottom:10px}
+.big{padding:18px}.big .n{font-family:var(--se);font-size:44px;line-height:1.1;margin:2px 0}
+#sum .n{font:400 64px/1.05 var(--se)}#sum .n.l{font-size:clamp(42px,14vw,64px)}
+.sto{display:flex;gap:4px;height:54px;margin:16px 0 14px}.sto div{border-radius:12px;min-width:10px}
+.lg{display:grid;gap:10px}.lg div{display:flex;align-items:center;gap:10px}.lg i{width:14px;height:14px;border-radius:5px;flex:none}.lg b{flex:none;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tg button{position:relative;overflow:hidden;border-radius:22px;min-height:138px;padding:14px 16px;text-align:start;display:flex;flex-direction:column;justify-content:space-between;background:color-mix(in srgb,var(--c) 13%,var(--card))}
+.tg u{position:absolute;inset:auto 0 0;background:color-mix(in srgb,var(--c) 36%,var(--card));border-top:3px solid var(--c);transition:height .4s}
+.tg span,.tg b{position:relative;display:block}.tg b{font-size:17px}.tg .p{font:400 38px/1.05 var(--se)}.tg .m{font-size:14px;overflow-wrap:anywhere}
+.chev{width:16px;flex:none;color:var(--mut);stroke-width:2.4}
+</style>
+<section id="p-mat" hidden><div class="seg" role="group" aria-label="Show" style="margin-bottom:12px"><button data-mv="materials">Material</button><button data-mv="machines">JCB, Hitachi</button></div><label class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search material"></label><div id="matsum" class="mut"></div><div class="card" id="mats"></div><div id="vhw" hidden><h2>My vehicles</h2><div class="card" id="vh"></div><p class="mut" style="margin-top:8px">Tap a vehicle to change its name, owner or rate, or to hide it.</p></div></section>
+<section id="p-sum" hidden><div id="sum"></div><h2 id="trh">Work progress</h2><div class="tg" id="trades"></div><p class="mut" id="trn" style="margin-top:8px">Tap a work to update how much is finished, or set a budget.</p>
+<div id="asqs"><h2>Sq ft measurements</h2><div class="card" id="asq"></div></div>
+<h2>All payments</h2><div class="card" id="pays"></div><div class="card" style="margin-top:14px" id="csvc" hidden><button class="wide" id="csv">Download Excel (CSV)</button></div>
+<div class="card" style="margin-top:14px"><a class="out" href="https://seva.shrikshetrahadigallu.com/office">Open temple seva app</a><button class="wide" id="logout" style="border-top:1px solid var(--line)">Log out</button></div></section>
+</main>
+<style>
+nav{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:2;max-width:560px;margin:auto;border-radius:28px;overflow:hidden;background:linear-gradient(#5b2753,#2a1226);box-shadow:0 0 0 1px #ffffff2b,0 14px 40px #000a}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 10px 0}
+.tabs button{position:relative;min-height:56px;font-size:13px;font-weight:500;color:#efdcea;display:grid;justify-items:center;align-content:center;gap:2px}
+.tabs svg{width:22px}.tabs [aria-current=true]{color:#2b0824;font-weight:700}
+.tabs em{position:absolute;top:3px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ffc48a;color:#2b0824;font:700 12px/18px "Plus Jakarta Sans",sans-serif;text-align:center}.tabs em:empty{display:none}
+.tabs [aria-current=true] em{background:#2b0824;color:#fff}
+#blob{position:absolute;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));background:#fff;border-radius:18px 18px 0 0;transition:transform .45s cubic-bezier(.3,1.25,.5,1),width .3s}
+#blob::before,#blob::after{content:"";position:absolute;bottom:0;width:14px;height:14px}
+#blob::before{right:100%;background:radial-gradient(circle at 0 0,#0000 13.5px,#fff 14px)}#blob::after{left:100%;background:radial-gradient(circle at 100% 0,#0000 13.5px,#fff 14px)}
+.rail{background:#fff;color:#2b0824;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:2px 8px}
+.rail button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;min-height:46px}.rail svg{width:15px;stroke-width:2.6;color:#b0288f;flex:none}
+.rail button svg+svg,.brand,.rail p,#side,.rail [data-new=people]{display:none}
+@media(min-width:960px){
+body{padding:0 0 40px 300px}main.w,header .w{max-width:860px}main.w[data-t=home]{max-width:1160px}main.w[data-t=day]{max-width:672px}
+#p-day{margin-inline:0}
+nav{inset:16px auto 16px 16px;width:268px;margin:0;display:grid;grid-template-columns:minmax(0,1fr) 62px;grid-template-rows:auto 1fr auto;background:linear-gradient(#6b2d61,#32152d 45%,#1b0c18)}
+.brand{display:block;padding:24px 18px 20px;font:400 30px/1 var(--se)}.brand small{display:block;font:400 13px/1.4 "Plus Jakarta Sans",sans-serif;color:#dcc2d5;margin-top:4px}
+.tabs{grid-column:1;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding:0 0 0 14px}
+.tabs button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;margin-right:12px;border-radius:23px;font-size:15px;background:#ffffff14}.tabs [aria-current=true]{background:none}
+.tabs em{position:static;margin-left:auto;min-width:22px;height:22px;line-height:22px;border-radius:11px}
+#blob{border-radius:23px 0 0 23px}#blob::before,#blob::after{left:auto;right:0}
+#blob::before{bottom:100%;background:radial-gradient(circle at 0 0,#0000 13.5px,#fff 14px)}#blob::after{top:100%;bottom:auto;background:radial-gradient(circle at 0 100%,#0000 13.5px,#fff 14px)}
+.rail{grid-column:2;grid-row:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0;border-radius:28px}
+.rail [data-new=people]{display:flex}.rail button{width:44px;min-height:44px;border-radius:14px;background:#f6e4f1}.rail button span,.rail button svg:first-child{display:none}.rail button svg+svg{display:block;width:21px;stroke-width:1.9}
+.rail p{display:block;margin:auto 0 8px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;font-weight:600;color:#8a6a82}
+#side{display:block;margin:14px;padding:14px;border-radius:18px;background:#ffffff12;font-size:14px;color:#dcc2d5}#side b{display:block;font:400 30px/1.1 var(--se);color:#fff}
+}
+dialog{border:0;padding:0;background:#1d0e1a;color:var(--ink);width:min(560px,100%);max-width:100%;max-height:94%;margin:auto auto 0;border-radius:24px 24px 0 0;overscroll-behavior:contain}
+dialog[open]{animation:up .34s cubic-bezier(.2,.9,.25,1)}@keyframes up{from{transform:translateY(60%)}}
+@media(min-width:620px){dialog{margin:auto;border-radius:24px}}
+dialog::backdrop{background:#0007}
+.bar{position:sticky;top:0;z-index:1;background:#1d0e1a;display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:14px 16px 8px}
+.bar::before{content:"";position:absolute;top:7px;left:calc(50% - 18px);width:36px;height:5px;border-radius:3px;background:var(--line)}
+.bar button{min-width:64px;color:var(--acc)}#cancel{text-align:start}#save{text-align:end;font-weight:700}#save:disabled{opacity:.4}
+#ft{font-size:17px;margin:0;text-align:center;letter-spacing:-.01em}
+form{padding-bottom:28px}#fl,.ft{padding:0 16px}
+#fl .card{margin-top:12px}
+.fr{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:54px;border-bottom:1px solid var(--line)}
+.fr:last-child{border:0}.fr>span{flex:0 1 auto;max-width:52%;padding:8px 0}
+.fr input,.fr select{flex:1;border:0;background:none;text-align:end;min-height:52px;padding:0;outline:0;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.fr select{text-align-last:end;color:var(--acc);cursor:pointer}.fr option{color:#111;background:#fff}
+.fr input::placeholder,textarea::placeholder{color:var(--mut);opacity:.8}
+.fr:focus-within{box-shadow:inset 0 0 0 2px var(--acc);border-radius:12px}
+.fr.col{display:block;padding-block:8px 12px}.fr.col>span{display:block;max-width:none}
+textarea{width:100%;border:0;background:none;resize:vertical;outline:0;padding:0}
+.fr input[type=checkbox]{flex:none;margin-inline-start:auto;width:51px;min-height:31px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;transition:background .2s}
+.fr input[type=checkbox]::before{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 2px 5px #0004;transition:transform .2s}
+.fr input[type=checkbox]:checked{background:#2fa84f}.fr input[type=checkbox]:checked::before{transform:translateX(20px)}
+.fr input[type=range]{appearance:auto;-webkit-appearance:auto;width:100%;accent-color:var(--btn);min-height:40px}
+.seg{display:flex;background:var(--fill);border-radius:11px;padding:2px;margin-top:2px}
+.seg button{flex:1;min-height:44px;border-radius:9px;font-size:15px;font-weight:500;padding:0 4px}
+.seg [aria-pressed=true]{background:var(--btn);color:var(--on);box-shadow:0 2px 6px #0002;font-weight:600}
+.fr.amtb{display:flex;justify-content:center;border:0;min-height:96px;font:400 58px/1 var(--se);gap:4px;box-shadow:none}
+.amtb input{flex:0 1 auto;width:5.4em;min-height:80px;text-align:start}
+#ar{background:var(--btn);color:var(--on);border-radius:18px;padding:16px;margin:12px 0 0;text-align:center;font-weight:700;font-size:20px}
+#err{color:var(--acc);font-weight:600;margin:12px 4px 0}
+#del{background:var(--card);color:light-dark(#c8201a,#ff6961);border-radius:16px;width:100%;min-height:52px;margin-top:16px}
+</style>
+<nav aria-label="Sections"><div class="brand">Kelsa lekka<small>House, temple and other works</small></div><div class="tabs"><i id="blob" aria-hidden="true"></i><button data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1.500 1.500 0 01-1.500 1.500h-13A1.500 1.500 0 014 19zM9.500 20.500V14h5v6.500"/></svg>Home<em id="n-home"></em></button><button data-tab="day"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M8.5 13.5l2.5 2.5 4.5-4.5"/></svg>Today<em id="n-day"></em></button><button data-tab="people"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0114 0M3 12h18M10 5.5V9M14 5.5V9"/><path d="M8 12v1.5a4 4 0 008 0V12M5 21c.6-2 2-3 4-3.300M19 21c-.6-2-2-3-4-3.300"/></svg>People<em id="n-people"></em></button><button data-tab="mat"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4 7.300l8 4.400 8-4.400M12 11.700V21"/></svg>Material<em id="n-mat"></em></button><button data-tab="sum"><svg viewBox="0 0 24 24"><path d="M12 3.500a8.500 8.500 0 108.500 8.500H12z"/><path d="M15.500 3.500a8 8 0 015 5h-5z"/></svg>Accounts<em id="n-sum"></em></button></div><div id="side"></div><div class="rail" role="group" aria-label="Quick add"><button data-new="payments" aria-label="Add payment" title="Add payment"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg viewBox="0 0 24 24"><path d="M7 5h10M7 9.500h10M7 5h3.500a4.500 4.500 0 010 9H7l7 6"/></svg><span>Payment</span></button><button data-new="materials" aria-label="Add material" title="Add material"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg viewBox="0 0 24 24"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4 7.300l8 4.400 8-4.400M12 11.700V21"/></svg><span>Material</span></button><button data-new="machines" aria-label="Add JCB or Hitachi" title="Add JCB or Hitachi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg viewBox="0 0 24 24"><path d="M3 18.500h11M5 18.500v-3h8v3M6 15.500V9h5l2 6.500M12 11l4-6 4 5M20 10l1 4-4 1"/><circle cx="5" cy="19" r="1.500"/><circle cx="12.500" cy="19" r="1.500"/></svg><span>JCB</span></button><button data-new="measures" aria-label="Add sq ft" title="Add sq ft"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v4M12 4v6M16 4v4M4 8h4M4 12h6M4 16h4"/></svg><span>Sq ft</span></button><button data-new="people" aria-label="Add person" title="Add person"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.5-4 3-6 7-6 1.500 0 2.800.3 3.900.9M18 14v6M15 17h6"/></svg><span>Person</span></button><p id="rl" aria-hidden="true"></p></div></nav>
+<dialog id="dlg" aria-labelledby="ft"><form id="f" novalidate><div class="bar"><button type="button" id="cancel">Cancel</button><h2 id="ft"></h2><button id="save">Save</button></div><div id="fl"></div><div class="ft"><p id="err" role="alert"></p><button type="button" id="del">Delete</button></div></form></dialog>
+<script src="/config.js"></script>
+<script src="/kelsa/supabase.js"></script>
+<script src="/kelsa/cloud.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=v=>{const n=parseFloat(v);return isFinite(n)?n:0},R=n=>(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const D=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])},shift=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const fd=(s,o={day:'numeric',month:'short'})=>{const d=D(s);return isNaN(d)?'':d.toLocaleDateString('en-IN',o)};
+const today=()=>iso(new Date()),sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),cnt=n=>n%1?(n>1?Math.floor(n):'')+'½':String(n);
+const TR=['Painting','Plumbing','Masonry','Flooring','Electrical','Carpentry','Other'];
+const C=['people','attendance','payments','materials','trades','measures','machines','vehicles'],S={},ready={};C.forEach(c=>S[c]=[]);
+let db=null,dl=null,tab='home',day=today(),form=null,armed=false,auto=true,cur='main'
+const pend=new Map(),timers={},busy={};
+const att=()=>{const m=new Map(S.attendance.map(a=>[a.id,a]));pend.forEach((v,k)=>v?m.set(k,{...v,id:k}):m.delete(k));return[...m.values()]};
+const by=(c,i)=>S[c].find(x=>x.id===i),act=p=>p.active!==false;
+const sites=()=>[{id:'main',name:''}];
+const sof=()=>'main',sname=x=>sites().find(y=>y.id===sof(x))?.name||'',inS=(x,k=cur)=>k==='all'||sof(x)===k,V=(c,k)=>S[c].filter(x=>inS(x,k)),attV=k=>att().filter(x=>inS(x,k)),defS=()=>cur==='all'?sites()[0].id:cur,tag=x=>cur==='all'&&sites().length>1?sname(x):'';
+const tname=x=>x.trade||'Other';
+const trades=()=>[...new Set([...TR,...['people','materials','payments','machines'].flatMap(c=>S[c].map(tname)),...S.trades.map(t=>t.name)])];
+const say=(t)=>{$('msg').hidden=!t;$('msgt').textContent=t||''};
+const loaded=()=>C.every(c=>ready[c]);
+const payT=p=>p.person?tname(by('people',p.person)||p):tname(p);
+const payN=p=>p.person?(by('people',p.person)?.name||p.name||'Removed'):(p.name||'Other expense');
+function led(p,k='all'){const a=attV(k).filter(x=>x.person===p.id),days=sum(a,x=>N(x.count)),ms=V('measures',k).filter(x=>x.person===p.id),sq=sum(ms,area),earned=p.pay==='contract'?(inS(p,k)?N(p.amount):0):p.pay==='sqft'?sum(ms,mval):sum(a,x=>N(x.count)*N(x.rate)),paid=sum(V('payments',k).filter(x=>x.person===p.id),x=>N(x.amount));return{days,sq,earned,paid,bal:earned-paid}}
+const tid=(n,k=defS())=>{let h='';for(const c of new TextEncoder().encode(n.toLowerCase()))h+=c.toString(16).padStart(2,'0');return(k==='main'?'t':k+'-t')+h.slice(0,150)};
+const area=m=>N(m.total)>0?N(m.total):Math.max(0,N(m.l)*N(m.h)*(N(m.nos)||1)-N(m.less)),mval=m=>area(m)*N(m.rate),Q=n=>(Math.round(n*100)/100).toLocaleString('en-IN')+' sq ft',sqp=()=>S.people.filter(p=>p.pay==='sqft');
+const VB=k=>[...V('materials',k),...V('machines',k)],mq=m=>m.unit==='Hours'&&N(m.m2)>N(m.m1)&&N(m.m1)>0?N(m.m2)-N(m.m1):N(m.qty),mbill=m=>Math.round((mq(m)*N(m.rate)+N(m.extra))*100)/100,U=m=>{const q=Math.round(mq(m)*100)/100;return q+' '+(q===1?{Hours:'hour',Days:'day',Trips:'trip'}:{Hours:'hours',Days:'days',Trips:'trips'})[m.unit||'Hours']},lastM=t=>S.machines.filter(m=>!t||m.type===t).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+const DV=['JCB','Hitachi','Mini Hitachi','Tractor','Tipper','Roller','Crane'],low=x=>String(x||'').trim().toLowerCase();
+const vehs=()=>{const o=[],add=n=>{const i=tid(n,'main'),d=by('vehicles',i);if(d)o.some(x=>x.id===i)||o.push(d);else if(!o.some(x=>low(x.name)===low(n))&&!S.vehicles.some(x=>low(x.name)===low(n)))o.push({id:i,name:n})};DV.forEach(add);S.vehicles.forEach(v=>o.some(x=>x.id===v.id)||o.push(v));S.machines.forEach(m=>m.type&&add(m.type));return o};
+const vpre=t=>{const v=vehs().find(x=>low(x.name)===low(t))||{},m=lastM(t)||{};return{type:t,owner:v.owner||m.owner||'',unit:N(v.rate)?v.unit||'Hours':m.unit||v.unit||'Hours',rate:N(v.rate)||N(m.rate)}};
+const macRow=(m,d)=>{const due=N(m.amount)-N(m.paid);return btn('machines',m,m.type+(m.owner?', '+m.owner:''),[d&&fd(m.date),U(m)+(N(m.rate)?' at ₹'+N(m.rate):''),N(m.extra)?'extra '+R(N(m.extra)):'',tname(m),m.note].filter(Boolean).join(' · '),R(N(m.amount)),due>0?R(due)+' to pay':N(m.amount)?'paid':'rate not set',due>0?'due':'')};
+const mRow=(m,d)=>btn('measures',m,m.place,[d&&fd(m.date),tag(m),by('people',m.person)?.name,N(m.total)>0?'':`${N(m.l)} × ${N(m.h)}`+(N(m.nos)>1?' × '+N(m.nos):'')+(N(m.less)?' − '+N(m.less):''),m.note].filter(Boolean).join(' · '),Q(area(m)),R(mval(m))+' at ₹'+N(m.rate));
+
+const IC={"pay": "<svg viewBox=\"0 0 24 24\"><path d=\"M7 5h10M7 9.500h10M7 5h3.500a4.500 4.500 0 010 9H7l7 6\"/><\/svg>", "mat": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4 7.300l8 4.400 8-4.400M12 11.700V21\"/><\/svg>", "sq": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 4v4M12 4v6M16 4v4M4 8h4M4 12h6M4 16h4\"/><\/svg>", "mac": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 18.500h11M5 18.500v-3h8v3M6 15.500V9h5l2 6.500M12 11l4-6 4 5M20 10l1 4-4 1\"/><circle cx=\"5\" cy=\"19\" r=\"1.500\"/><circle cx=\"12.500\" cy=\"19\" r=\"1.500\"/><\/svg>", "per": "<svg viewBox=\"0 0 24 24\"><circle cx=\"10\" cy=\"8\" r=\"4\"/><path d=\"M3 20c.5-4 3-6 7-6 1.500 0 2.800.3 3.900.9M18 14v6M15 17h6\"/><\/svg>"};
+const CO={Painting:'#8e44c9',Plumbing:'#0a6fe0',Masonry:'#c8451b',Flooring:'#0b8276',Electrical:'#a06000',Carpentry:'#8a5a3c',Earthwork:'#9a6b14',Other:'#6c6c74'},XC=['#c72c68','#5150c8','#2b803c','#2d6f8f'];
+const col=n=>CO[n]||XC[[...n].reduce((t,c)=>t+c.charCodeAt(0),0)%XC.length];
+const ini=n=>E(String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>[...w][0]).join('').toUpperCase());
+const pav=p=>`<span class="av" aria-hidden="true" style="background:${col(tname(p))}">${ini(p.name)}</span>`,iav=(i,c)=>`<span class="av sq" aria-hidden="true" style="background:${c}">${IC[i]}</span>`;
+const lead=(c,x)=>c==='people'?pav(x):c==='payments'?iav('pay',col(payT(x))):c==='materials'?iav('mat',col(tname(x))):c==='machines'?iav('mac',col(tname(x))):iav('sq',col(tname(by('people',x.person)||{})));
+const btn=(c,x,b,s,amt,sm,cl)=>`<div class="row">${lead(c,x)}<button class="t" data-edit="${c}" data-id="${E(x.id)}"><b>${E(b)}</b><span>${E(s)}</span></button><div class="amt"${cl?` style="color:var(--${cl})"`:''}>${E(amt)}${sm?`<small>${E(sm)}</small>`:''}</div></div>`;
+function temple(m,p,f,w,e,c,R1,id){const T=[[176,102,24],[146,80,22],[116,60,20],[86,42,18]],C1=['#d8483a','#f0a02c','#2f9c8c','#8e5bc0'],X=195;
+ const tier=(q,i,col)=>{const[w1,y,h]=q;return`<path d="M${X-w1/2} ${y+h}l6 ${-h}h${w1-12}l6 ${h}z" fill="${col?C1[i]:'#cfcac1'}"/>`+[...Array(5-i)].map((_,j)=>{const n=5-i,x=X-w1/2+w1*(j+.5)/n;return`<path d="M${x-6} ${y+h-3}v-${h-10}a6 6 0 0112 0v${h-10}z" fill="${col?'#ffe08a':'#e4dfd6'}"/>`}).join('')+R1(X-w1/2-3,y+h-3,w1+6,4,`fill="${col?'#b8860b':'#aaa59c'}"`)};
+ const bw=270,n=Math.round(m*20);
+ return`<defs><clipPath id="tp${id}"><rect x="50" y="0" width="${290*p}" height="220"/></clipPath></defs>
+ <g>${T.map((q,i)=>tier(q,i,0)).join('')}<path d="M165 42q4-20 30-22 26 2 30 22z" fill="#cfcac1"/></g>
+ <g clip-path="url(#tp${id})">${T.map((q,i)=>tier(q,i,1)).join('')}<path d="M165 42q4-20 30-22 26 2 30 22z" fill="#d8483a"/></g>
+ ${[180,195,210].map((x,i)=>`<path d="M${x} ${i===1?6:12}v12" stroke="#d9a300" stroke-width="2.500"/><circle cx="${x}" cy="${i===1?16:20}" r="4" fill="#ffc72e"/>`).join('')}
+ ${R1(64,126,262,9,'fill="#9c968c"')}${R1(76,135,238,61,'fill="#5c544c"')}
+ ${R1(170,144,50,52,`fill="#8a5a3c" opacity="${.35+.65*c}"`)}${R1(194,144,2,52,'fill="#3d2a1e"')}${c?R1(188,168,4,4,'fill="#ffd43a"')+R1(198,168,4,4,'fill="#ffd43a"'):''}
+ ${[76,118,156,222,260,302].map(x=>R1(x,135,12,61,'fill="#d8d2c8"')+R1(x-3,135,18,5,'fill="#b8b1a6"')+R1(x-3,191,18,5,'fill="#b8b1a6"')).join('')}
+ ${[103,143,247,287].map(x=>`<path d="M${x} 135v14" stroke="#d9a300" stroke-width="2"/>${e?`<circle cx="${x}" cy="152" r="14" fill="#ffd43a" opacity="${.55*e}"/>`:''}<path d="M${x-5} 149h10l-2 6h-6z" fill="${e?'#ffd43a':'#a39c90'}"/>`).join('')}
+ ${[...Array(20)].map((_,i)=>R1(60+(i%10)*27,i<10?205:196,26,8.500,`fill="${i<n?(i%2?'#c65a3a':'#b64c2e'):'#bab4aa'}"`)).join('')}
+ ${[...Array(18)].map((_,i)=>R1(60+i*15,193,14,4,`fill="${i<f*18?(i%2?'#0b8276':'#5fc0b4'):'#d8d2c8'}"`)).join('')}
+ ${R1(176,197,38,6,'fill="#e0dad0"')}${R1(170,203,50,6,'fill="#cfc8bc"')}${R1(164,209,62,6,'fill="#e0dad0"')}
+`}
+function house(pg,a,id='m'){const m=pg('Masonry')/100,p=pg('Painting')/100,f=pg('Flooring')/100,w=pg('Plumbing'),e=pg('Electrical')/100,c=pg('Carpentry')/100,R1=(x,y,w,h,q)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${q}/>`;
+ const ms=[];a.forEach(x=>{const t=tname(by('people',x.person)||{});for(let i=0;i<Math.ceil(N(x.count));i++)ms.push(col(t))});
+ const sh=ms.slice(0,9),wx=i=>30+i*(330/Math.max(sh.length,5))+(sh.length<5?10:0);
+ const bricks=(x,w2)=>[...Array(15)].map((_,i)=>R1(x,204-i*10,w2,9,`fill="${i%2?'#c65a3a':'#b64c2e'}"`)+R1(x+(i%2?w2*.3:w2*.65),204-i*10,1.5,9,'fill="#e9b39c"')).join('');
+ return`<svg viewBox="0 70 390 192" role="img" aria-label="Temple and house drawing, ${sh.length?ms.length+' people on site':'no one on site yet'}"><defs><clipPath id="hb${id}"><rect x="0" y="${213-150*m}" width="390" height="${150*m}"/></clipPath><clipPath id="hp${id}"><rect x="83" y="60" width="${224*p}" height="160"/></clipPath></defs>
+ <circle cx="204" cy="98" r="16" fill="light-dark(#ffd43a,#f3efd8)"/><g fill="light-dark(#fff,#2a3a5c)"><ellipse cx="36" cy="108" rx="26" ry="8"/><ellipse cx="50" cy="101" rx="16" ry="8"/></g>
+ <path d="M0 216V176q40-30 84-12t90-14 96 16 120-16v66z" fill="light-dark(#93c98f,#1f3d36)"/>
+ <g transform="translate(-27 81) scale(.62)">${temple(m,p,f,w,e,c,R1,id)}</g><g transform="translate(172 81) scale(.62)">${R1(68,64,254,150,'fill="#c9c6c0"')}${R1(83,74,224,60,'fill="#e8e5df"')}${R1(83,146,224,62,'fill="#e8e5df"')}
+ <g clip-path="url(#hp${id})">${R1(83,74,110,60,'fill="#b98be0"')}${R1(193,74,114,60,'fill="#ffc6a8"')}${R1(83,146,132,62,'fill="#8fd3c4"')}${R1(215,146,92,62,'fill="#ffe08a"')}</g>
+ <g clip-path="url(#hb${id})">${bricks(68,15)}${bricks(307,15)}</g>
+ ${R1(60,134,270,12,'fill="#a9a59e"')}${R1(190,74,6,60,'fill="#a9a59e"')}${R1(212,146,6,62,'fill="#a9a59e"')}
+ <path d="M52 66h286l-14-16H66z" fill="#7d4a3a"/><path d="M52 66h286v7H52z" fill="#5f3529"/>
+ ${[...Array(14)].map((_,i)=>R1(83+i*16,202,15,8,`fill="${i<f*14?(i%2?'#0b8276':'#5fc0b4'):'#bab6af'}"`)).join('')}${[...Array(14)].map((_,i)=>R1(83+i*16,129,15,5,`fill="${i<f*14?(i%2?'#0b8276':'#5fc0b4'):'#bab6af'}"`)).join('')}
+ ${R1(262,24,40,26,'rx="4" fill="#2f3a44"')}${R1(258,20,48,6,'rx="3" fill="#46545f"')}
+ <g fill="none" stroke-width="5" stroke-linejoin="round"><path d="M282 50V108H246V170H286V186" stroke="#b4b0a9"/>${w?`<path d="M282 50V108H246V170H286V186" stroke="#0a6fe0" pathLength="100" stroke-dasharray="${w} 100"/>`:''}</g>${R1(272,186,28,9,'rx="4" fill="#fff" stroke="#8c99a3"')}
+ ${[[138,74],[150,146]].map(([x,y])=>`<path d="M${x} ${y}v12" stroke="#55524d" stroke-width="2"/>${e?`<circle cx="${x}" cy="${y+17}" r="20" fill="#ffd43a" opacity="${.55*e}"/>`:''}<circle cx="${x}" cy="${y+16}" r="5.500" fill="${e?'#ffd43a':'#8d8a84'}"/>`).join('')}
+ <g fill="#8a5a3c" opacity="${.18+.82*c}">${R1(96,88,26,30,'rx="2"')}${R1(212,86,30,30,'rx="2"')}${R1(176,160,26,42,'rx="2"')}</g><g fill="#d5edfa">${R1(99,91,9,24,'')}${R1(110,91,9,24,'')}${R1(215,89,11,24,'')}${R1(228,89,11,24,'')}</g>${R1(195,181,3,5,'fill="#ffd43a"')}</g>
+ ${R1(0,214,390,60,'fill="var(--gnd)"')}
+ ${sh.map((k,i)=>{const x=wx(i);return`<g transform="translate(${x} 0)"><ellipse cx="0" cy="250" rx="13" ry="3" fill="#00000030"/><path d="M-5 236v13M5 236v13" stroke="#2b3440" stroke-width="6" stroke-linecap="round"/><path d="M-9 218h18v20H-9z" fill="${k}" stroke="${k}" stroke-width="3" stroke-linejoin="round"/><path d="M-4 217v21M4 217v21" stroke="#ffd43a" stroke-width="2.500"/><path d="M-11 220l-4 14M11 220l4 ${i%2?14:-12}" stroke="${k}" stroke-width="5" stroke-linecap="round"/><circle cy="208" r="7.500" fill="#b9794f"/><path d="M-9 206a9 9 0 0118 0z" fill="#ffd43a"/><path d="M-11 206h22" stroke="#e0ae00" stroke-width="3" stroke-linecap="round"/></g>`}).join('')}${ms.length>9?`<text x="384" y="212" text-anchor="end">+${ms.length-9}</text>`:''}</svg>`}
+const payRow=(p,d)=>btn('payments',p,payN(p),[d&&fd(p.date),tag(p),payT(p),p.kind,p.mode,p.note].filter(Boolean).join(' · '),R(N(p.amount)));
+const matRow=(m,d)=>{const due=N(m.amount)-N(m.paid);return btn('materials',m,m.item,[d&&fd(m.date),tag(m),(m.qty?m.qty+' ':'')+(m.unit||''),tname(m),m.shop,m.note].filter(x=>x&&x.trim()).join(' · '),R(N(m.amount)),due>0?R(due)+' to pay':'')};
+const none=t=>`<div class="empty"><p style="margin:0">${t}</p></div>`,desc=(a,b)=>String(b.date).localeCompare(String(a.date));
+const PC=new Map();function put(i,h){if(PC.get(i)!==h){PC.set(i,h);$(i).innerHTML=h}}
+
+let mv='materials',hm='sp',hf='',allN=false,seen='';
+function place(){const b=document.querySelector(`.tabs [data-tab=${tab}]`),o=$('blob').style,w=innerWidth>=960,p=b.parentNode;o.setProperty('--x',b.offsetLeft+'px');o.setProperty('--y',b.offsetTop+'px');o.setProperty('--w',(w?p.clientWidth-b.offsetLeft:b.offsetWidth)+'px');o.setProperty('--h',(w?b.offsetHeight:p.clientHeight-b.offsetTop)+'px');$('rl').textContent=b.childNodes[1].textContent}
+const K=n=>n>=1e5?'₹'+ +(n/1e5).toFixed(1)+'L':n>=1000?'₹'+ +(n/1000).toFixed(1)+'k':'₹'+n;
+function count(e){const n=+e.dataset.n;if(!n||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),f=e.dataset.f==='r'?R:x=>Math.round(x).toLocaleString('en-IN'),z=e.textContent;const go=t=>{const q=Math.min(1,(t-t0)/900);e.textContent=q<1?f(n*(1-(1-q)**3)):z;if(q<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
+const nu=(n,f)=>`<b data-n="${n}" data-f="${f||''}">${f==='r'?R(n):cnt(Math.round(n*2)/2)}</b>`;
+function needs(){const o=[],A=att();S.people.filter(act).forEach(p=>{const l=led(p),pay=p.pay||'daily';
+  if(pay==='daily'){if(!N(p.rate))o.push(['people',p,p.name,'Daily wage not set']);else A.filter(a=>a.person===p.id&&N(a.count)&&!N(a.rate)).forEach(a=>o.push(['attendance',a,p.name,fd(a.date)+', '+cnt(N(a.count))+' came, wage not set']))}
+  else if(pay==='contract'&&!N(p.amount))o.push(['people',p,p.name,'Contract amount not set']);
+  else if(pay==='sqft'&&!l.sq&&(l.paid||l.days))o.push(['sq',p,p.name,'No sq ft measurement yet'+(l.paid?', '+R(l.paid)+' paid':'')])});
+ S.materials.filter(m=>!N(m.amount)).sort(desc).forEach(m=>o.push(['materials',m,m.item,[fd(m.date),(m.qty||'')+' '+(m.unit||''),m.shop].filter(x=>x&&x.trim()).join(' · ')+', bill amount not set']));S.machines.filter(m=>!N(m.amount)).sort(desc).forEach(m=>o.push(['machines',m,m.type+(m.owner?', '+m.owner:''),fd(m.date)+', '+U(m)+', rate not set']));return o}
+function home(){
+ const h=new Date().getHours();$('hd').textContent=fd(today(),{weekday:'long',day:'numeric',month:'long'});$('hn').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(window.kelsaName?', '+window.kelsaName:'');
+ if(!loaded())return;
+ const nd=needs(),nm=nd.filter(x=>x[0]==='materials'||x[0]==='machines').length,A=att(),on=d=>sum(A.filter(a=>a.date===d),a=>N(a.count)),td=on(today());
+ $('n-people').textContent=nd.length-nm||'';$('n-mat').textContent=nm||'';
+ put('side',`<b>${cnt(td)||0}</b>${td===1?'person':'people'} on site today`);
+ if(tab!=='home'){seen='';return}
+ $('hg').hidden=false;
+ $('hs').textContent=(td?cnt(td)+(td===1?' person':' people')+' came today. ':'No attendance marked today. ')+(nd.length?nd.length+(nd.length>1?' entries need':' entry needs')+' an amount.':'All amounts are filled.');
+ const T=trades().filter(n=>S.people.some(p=>tname(p)===n)||VB().some(m=>tname(m)===n)||S.payments.some(p=>payT(p)===n)||N(by('trades',tid(n))?.progress));if(hf&&!T.includes(hf))hf='';
+ put('hf',T.length>1?['',...T].map(n=>`<button data-hf="${E(n)}" aria-pressed="${n===hf}">${E(n||'All works')}</button>`).join(''):'');
+ document.querySelectorAll('[data-hm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hm===hm));
+ const sp=hm==='sp',ev=sp?[...S.payments.filter(p=>!hf||payT(p)===hf).map(p=>[p.date,N(p.amount)]),...VB().filter(m=>!hf||tname(m)===hf).map(m=>[m.date,N(m.paid)])].filter(e=>e[1]):A.filter(a=>!hf||tname(by('people',a.person)||{})===hf).map(a=>[a.date,N(a.count)]);
+ const tot=sum(ev,e=>e[1]),wk=sum(ev.filter(e=>e[0]>shift(today(),-7)),e=>e[1]);
+ $('hl').textContent=(sp?'Total spent':'Total attendance')+(hf?', '+hf:'');put('hv',nu(tot,sp?'r':'').replace(/b(?=[ >])/g,'span'));
+ $('hx').textContent=(sp?R(wk):cnt(wk)||0)+' in the last 7 days';
+ chart(ev,sp);
+ const G=T.filter(n=>n!=='Other').map(n=>[n,Math.min(100,N(by('trades',tid(n))?.progress))]),av=G.length?Math.round(sum(G,g=>g[1])/G.length):0;
+ put('gz',`<svg viewBox="0 0 200 108" aria-hidden="true"><path d="M14 100a86 86 0 01172 0"/>${av?`<path class="g" pathLength="100" stroke-dasharray="${av} 200" d="M14 100a86 86 0 01172 0"/>`:''}</svg><b>${av}%</b><span>${G.length?'average of '+G.length+(G.length>1?' works':' work'):'No work added yet'}</span>`);
+ put('gw',G.map(([n,g])=>`<button class="wp" data-trade="${E(n)}"><span>${E(n)}</span><span>${g?g+'%':'Update'}</span><i><u style="width:${g}%"></u></i></button>`).join(''));
+ const W=[...Array(7)].map((_,i)=>on(shift(today(),i-6))),mx=Math.max(1,...W),L=S.people.map(p=>led(p)),due=sum(L,l=>Math.max(0,l.bal))+sum(VB(),m=>Math.max(0,N(m.amount)-N(m.paid))),adv=sum(L,l=>Math.max(0,-l.bal)),sq=sum(S.measures,area);
+ put('k1',`Attendance, 7 days${nu(sum(W,x=>x))}<svg viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="${curve(W.map((v,i)=>[i*20,27-v/mx*24]))}"/></svg><small>${cnt(td)||0} today</small>`);
+ put('k2',`Still to pay${nu(due,'r')}<small>people, shops, JCB</small>`);put('k3',`Advance given${nu(adv,'r')}<small>more than work entered</small>`);put('k4',`Sq ft done${nu(Math.round(sq))}<small>Tap to add</small>`);
+ put('need',`<h2>Fill these amounts</h2><p class="mut">${nd.length?'Totals will be right only after these are filled.':'Nothing missing.'}</p>`+(allN?nd:nd.slice(0,5)).map(([c,x,b,t])=>`<div class="row">${c==='attendance'||c==='sq'?pav(c==='sq'?x:by('people',x.person)):lead(c,x)}<button class="t" ${c==='sq'?`data-sq="${E(x.id)}"`:`data-edit="${c}" data-id="${E(x.id)}"`}><b>${E(b)}</b><span>${E(t)}</span></button><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`).join('')+(nd.length>5?`<button class="wide" data-all="1">${allN?'Show less':'Show all '+nd.length}</button>`:''));
+ const Z=[...S.payments.map(p=>[p.date,payRow(p,1)]),...S.materials.map(m=>[m.date,matRow(m,1)]),...S.machines.map(m=>[m.date,macRow(m,1)])].sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).slice(0,5);
+ put('late','<h2>Latest entries</h2>'+(Z.map(z=>z[1]).join('')||none('No entries yet.')));
+ if(seen!=='home'){seen='home';document.querySelectorAll('#hg [data-n]').forEach(count)}
+}
+const curve=P=>P.map((p,i)=>{if(!i)return`M${p[0]} ${p[1]}`;const q=P[i-1],m=(q[0]+p[0])/2;return`C${m} ${q[1]} ${m} ${p[1]} ${p[0]} ${p[1]}`}).join('');
+let CH=null;
+function chart(ev,sp){const w=$('ch').clientWidth||320,H=$('ch').clientHeight||220,l=sp?50:30,b=H-24,ds=ev.map(e=>e[0]).sort(),t=today(),m9=shift(t,-9);let d=sp&&ds[0]&&ds[0]<m9?shift(ds[0],-1):sp?m9:shift(t,-13);const X=[];for(;d<=t&&X.length<1500;d=shift(d,1))X.push(d);
+ const by1={};ev.forEach(e=>by1[e[0]]=(by1[e[0]]||0)+e[1]);let c=sum(ev.filter(e=>e[0]<X[0]),e=>e[1]);const V=X.map(x=>sp?c+=by1[x]||0:by1[x]||0),mx=Math.max(sp?1000:4,...V);
+ const raw=mx/4,p=10**Math.floor(Math.log10(raw)),st=Math.max(sp?1:1,[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw&&(sp||k%1===0))),top=st*Math.ceil(mx/st),y=v=>b-v/top*(b-22),n=X.length,x=sp?i=>l+6+i*(w-l-20)/(n-1):i=>l+(i+.5)*(w-l-4)/n;
+ const P=V.map((v,i)=>[+x(i).toFixed(1),+y(v).toFixed(1)]),bw=(w-l-4)/n*.62,ln=curve(P),k=Math.max(1,Math.ceil(n/(w<500?4:8)));
+ put('ch',`<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="${sp?'Total spent over time':'People on site each day'}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f08ada" stop-opacity=".55"/><stop offset="1" stop-color="#f08ada" stop-opacity="0"/></linearGradient><clipPath id="gc"><rect class="rv" width="${w}" height="${H}"/></clipPath></defs>${[...Array(Math.round(top/st)+1)].map((_,i)=>`<path d="M${l} ${y(i*st)}H${w}" stroke="#ffffff14"/><text x="${l-8}" y="${y(i*st)+4}" text-anchor="end">${sp?K(i*st):i*st}</text>`).join('')}${sp?`<g clip-path="url(#gc)"><path d="${ln}L${P[n-1][0]} ${b}L${P[0][0]} ${b}z" fill="url(#ga)"/><path d="${ln}" fill="none" stroke="#f6a2e4" stroke-width="3"/></g><circle cx="${P[n-1][0]}" cy="${P[n-1][1]}" r="5" fill="#fff" stroke="#f08ada" stroke-width="3"/>`:P.map((q,i)=>V[i]?`<rect class="br" style="animation-delay:${i*25}ms" x="${q[0]-bw/2}" y="${q[1]}" width="${bw}" height="${b-q[1]}" rx="5" fill="${X[i]===t?'#f6a2e4':'#8d4c80'}"/>`:'').join('')}${X.map((d,i)=>(n-1-i)%k===0&&x(i)>l+14?`<text x="${Math.min(x(i),w-20)}" y="${H-4}" text-anchor="middle">${fd(d)}</text>`:'').join('')}<g id="tip"></g></svg>`);
+ CH={P,V,X,w,b,sp}}
+$('ch').addEventListener('pointermove',tip);$('ch').addEventListener('pointerdown',tip);$('ch').addEventListener('pointerleave',()=>{const g=$('tip');if(g)g.innerHTML=''});
+function tip(e){const g=$('tip');if(!CH||!g)return;const px=e.clientX-$('ch').getBoundingClientRect().left;let i=0;CH.P.forEach((p,j)=>{if(Math.abs(p[0]-px)<Math.abs(CH.P[i][0]-px))i=j});const p=CH.P[i],a=Math.min(Math.max(p[0],72),CH.w-72);g.innerHTML=`<path d="M${p[0]} 20V${CH.b}" stroke="#ffffff59"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff"/><rect x="${a-72}" y="-8" width="144" height="28" rx="14" fill="#5b2753"/><text class="tp" x="${a}" y="11" text-anchor="middle">${fd(CH.X[i])}: ${CH.sp?R(CH.V[i]):cnt(CH.V[i])||0}</text>`}
+new ResizeObserver(()=>{place();if(tab==='home')home()}).observe(document.querySelector('main'));document.fonts?.ready.then(()=>place());
+function draw(){
+ $('date').value=day;$('date').max=today();$('next').disabled=day>=today();$('next').style.opacity=day>=today()?.35:1;
+ $('dayname').textContent=day===today()?'Today':day===shift(today(),-1)?'Yesterday':fd(day);$('daysub').textContent=fd(day,{weekday:'long',day:'numeric',month:'long'});document.querySelector('header').hidden=tab==='day'||tab==='home';$('ttl').textContent={day:'Kelsa lekka',people:'People',mat:mv==='machines'?'JCB, Hitachi':'Material',sum:'Accounts'}[tab];$('plus').hidden=tab==='day'||tab==='home';$('plus').dataset.new={people:'people',mat:mv,sum:'payments'}[tab]||'';$('plus').ariaLabel={people:'Add person or team',mat:mv==='machines'?'Add JCB or Hitachi work':'Add material',sum:'Add payment'}[tab]||'Add';
+ for(const t of['home','day','people','mat','sum'])$('p-'+t).hidden=t!==tab;document.querySelector('main').dataset.t=tab;place();home();
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+  const one=cur!=='all';$('house').hidden=$('chips').hidden=$('s-att').hidden=!one;document.querySelector('.scene').style.paddingBottom=one?'':'44px';document.querySelector('.scene').style.background=one?'':'var(--sky)';
+ const A=attV(),end=day<shift(today(),-6)?shift(day,3)>today()?today():shift(day,3):today(),W=[...Array(7)].map((_,i)=>{const d=shift(end,i-6);return[d,sum(A.filter(a=>a.date===d),a=>N(a.count))]}),mx=Math.max(4,...W.map(x=>x[1]));
+ put('wall',W.map(([d,n])=>`<button data-day="${d}" aria-pressed="${d===day}" aria-label="${fd(d)}: ${n} people"><u style="height:${n/mx*60}px"></u><em>${D(d).getDate()}</em></button>`).join(''));
+ const pgs=k=>n=>Math.min(100,N(by('trades',tid(n,k))?.progress)),pg=pgs(),st1=sites().find(x=>x.id===cur);
+ put('house',house(pg,A.filter(a=>a.date===day)));
+ put('chips',trades().filter(n=>n!=='Other').map(n=>`<button data-trade="${E(n)}"><i style="background:${col(n)}"></i>${E(n)} ${pg(n)}%</button>`).join(''));
+ if(!loaded())return;
+ const a=A.filter(x=>x.date===day),pays=V('payments').filter(x=>x.date===day),mats=V('materials').filter(x=>x.date===day),macs=V('machines').filter(x=>x.date===day);
+const ppl=sum(a,x=>N(x.count)),due=sum(S.people,p=>Math.max(0,led(p,cur).bal))+sum(VB(),m=>Math.max(0,N(m.amount)-N(m.paid))),sqd=sum(V('measures').filter(x=>x.date===day),area);
+ put('daytot',`<b>${cnt(ppl)||0}</b>${ppl===1?'person':'people'} came`);
+ put('tiles',[['#f08ada','Paid this day',R(sum(pays,x=>N(x.amount))+sum([...mats,...macs],x=>N(x.paid))),'data-new="payments"','Add payment'],['#ffc48a','Material came',R(sum(mats,x=>N(x.amount))),'data-new="materials"','Add material'],['#e0a63a','JCB, Hitachi',R(sum(macs,x=>N(x.amount))),'data-new="machines"','Add JCB or Hitachi work'],['#a98bff','Sq ft done',Math.round(sqd).toLocaleString('en-IN'),'data-new="measures"','Add sq ft work'],['#ff8d74','Still to pay',R(due),'data-tab="sum"','Open accounts']].map((x,i)=>`<button class="bt" style="--c:${x[0]}" ${x[3]} aria-label="${x[1]} ${x[2]}. ${x[4]}"><span>${x[1]}</span><b>${x[2]}</b><span class="pl"><svg viewBox="0 0 24 24"><path d="${i<4?'M12 5v14M5 12h14':'M9 5l7 7-7 7'}"/></svg></span></button>`).join(''));
+ const P=[...S.people].sort((x,y)=>tname(x).localeCompare(tname(y))||String(x.name).localeCompare(String(y.name)));
+ const was=new Set(A.map(x=>x.person)),L=P.filter(p=>act(p)||a.some(x=>x.person===p.id)).sort((x,y)=>was.has(y.id)-was.has(x.id));
+ put('att',L.length?L.map(p=>{const r=a.find(x=>x.person===p.id),n=N(r?.count);const B=(v,c,t,l)=>`<button data-st="${v}" class="${c}" data-id="${E(p.id)}" aria-label="${l}, ${E(p.name)}">${t}</button>`;return`<div class="row">${pav(p)}<button class="t" data-note="${E(p.id)}"><b>${E(p.name)}</b><span>${E(r?.note||tname(p)+', add note')}</span></button><div class="st">${n?B(-1,'','−','One less')+`<output>${cnt(n)}</output>`+B(1,'','+','One more')+B('.5','half','½','Half day'):B('.5','half','½','Half day')+B(1,'add','+','One')}</div></div>`}).join('')+'<button class="wide" data-new="people">Add person or team</button>':`<div class="empty"><b>Who is working?</b><p>Add your mestri, painter, plumber or a full team. Then every day just tap + for how many came.</p><button class="go" data-new="people">Add first person or team</button></div>`);
+ const ms=V('measures').filter(x=>x.date===day);$('sqs').hidden=!ms.length;$('s-pay').hidden=!pays.length;$('s-mat').hidden=!mats.length;$('s-mac').hidden=!macs.length;put('dmac',macs.map(m=>macRow(m)).join(''));put('dsq',ms.map(m=>mRow(m)).join('')||none('No measurement on this day.'));
+ put('dpay',pays.map(p=>payRow(p)).join('')||none('No payment on this day.'));
+ put('dmat',mats.map(m=>matRow(m)).join('')||none('No material on this day.'));
+ put('ppl',P.map(p=>{const l=led(p);return btn('people',p,p.name+(act(p)?'':' (finished)'),[tname(p),p.pay==='contract'?'Contract '+R(N(p.amount)):p.pay==='sqft'?'₹'+N(p.sqrate)+' per sq ft · '+Q(l.sq)+' done':R(N(p.rate))+' a day',l.paid?'paid '+R(l.paid):'',l.days?cnt(l.days)+' days attendance':'',p.phone].filter(Boolean).join(' · '),l.bal<0?R(-l.bal):R(l.bal),(l.bal<0?'advance':p.pay==='contract'?'contract left':l.bal?'to pay':'settled'),l.bal<0?'ok':l.bal>0?'due':'')}).join('')||none('No one added yet.'));
+ const q=$('q').value.trim().toLowerCase(),M=V(mv).sort(desc).filter(m=>[m.item,m.shop,m.type,m.owner,tname(m),m.note,sname(m)].join(' ').toLowerCase().includes(q));
+ put('matsum',M.length?`${M.length} ${M.length>1?'entries':'entry'}, ${R(sum(M,m=>N(m.amount)))} total, ${R(sum(M,m=>Math.max(0,N(m.amount)-N(m.paid))))} to pay`:'');put('mats',M.map(m=>(mv==='machines'?macRow:matRow)(m,1)).join('')||(q?none('Nothing matches.'):mv==='machines'?`<div class="empty"><b>No JCB or Hitachi work yet</b><p>Add the hours and rate. The bill and balance are worked out for you.</p><button class="go" data-new="machines">Add JCB or Hitachi</button></div>`:none('No material yet.')));$('vhw').hidden=mv!=='machines';put('vh',vehs().map(v=>`<div class="row"${act(v)?'':' style="opacity:.6"'}>${iav('mac',act(v)?'#9a6b14':'#6c6c74')}<button class="t" data-veh="${E(v.id)}"><b>${E(v.name)}</b><span>${E([act(v)?'':'Hidden',N(v.rate)?R(N(v.rate))+{Hours:' an hour',Days:' a day',Trips:' a trip'}[v.unit||'Hours']:'Rate not set',v.owner].filter(Boolean).join(' · '))}</span></button><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`).join('')+'<button class="wide" data-new="vehicles">Add vehicle</button>');document.querySelectorAll('[data-mv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mv===mv));
+ const lab=sum(V('payments'),p=>N(p.amount)),mp=sum(VB(),m=>N(m.paid)),ld=sum(S.people,p=>Math.max(0,led(p,cur).bal)),md=sum(VB(),m=>Math.max(0,N(m.amount)-N(m.paid)));
+ const T=trades().map(n=>({n,sp:sum(V('payments').filter(p=>payT(p)===n),p=>N(p.amount))+sum(VB().filter(m=>tname(m)===n),m=>N(m.paid))})),all=lab+mp;
+const SG=[['Paid',all,'#f08ada'],['To pay people',ld,'#ffc48a'],['To pay shops, JCB',md,'#a98bff']],tt=all+ld+md;
+ put('sum',`<div class="n${R(all).length>8?' l':''}">${R(all)}</div><span class="mut" style="margin:0">spent so far: ${R(lab)} people and other, ${R(mp)} material and JCB</span><div class="sto" aria-hidden="true">${SG.filter(x=>x[1]>0).map(x=>`<div style="flex:${x[1]/tt*100} 1 0;background:${x[2]}"></div>`).join('')||'<div style="flex:1;background:var(--fill)"></div>'}</div><div class="lg">${SG.map(x=>`<div><i style="background:${x[2]}"></i>${x[0]}${x[0]==='To pay people'?' (with contract balance)':''}<b>${R(x[1])}</b></div>`).join('')}</div>`);
+$('trh').textContent=one?'Work progress':'Cost by site';
+ put('trades',T.map(({n,sp})=>{const t=by('trades',tid(n))||{},g=pg(n),b=N(t.budget);return`<button data-trade="${E(n)}" style="--c:${col(n)}">${g?`<u style="height:${g}%"></u>`:''}<span><b>${E(n)}</b><span class="m">${R(sp)} spent${b?' of '+R(b)+(sp>b?', over by '+R(sp-b):''):''}${t.note?', '+E(t.note):''}</span></span><span class="p">${g}%</span></button>`}).join(''));
+ $('asqs').hidden=!V('measures').length;put('asq',V('measures').sort(desc).map(m=>mRow(m,1)).join(''));
+ put('pays',V('payments').sort(desc).map(p=>payRow(p,1)).join('')||none('No payments yet.'));
+}
+
+const opt=(a,v)=>a.map(o=>{const[k,l]=Array.isArray(o)?o:[o,o];return`<option value="${E(k)}"${k===v?' selected':''}>${E(l)}</option>`}).join('');
+const so=()=>sites().map(x=>[x.id,x.name]);
+const F={
+ people:['person or team',()=>[['name','Name','text','e.g. Ramesh team'],['trade','Work type','trade'],['pay','Payment type','sel',[['daily','Daily wage'],['sqft','Per sq ft'],['contract','Fixed contract']]],['sqrate','Rate per sq ft (₹)','num'],['rate','Daily wage (₹)','num'],['amount','Contract amount (₹)','num'],['site','Contract is for','sel',so()],['phone','Phone','tel'],['active','Still working here','chk']],{pay:'daily',active:true}],
+ payments:['payment',()=>[['amount','Amount','big'],['site','Site','sel',so()],['date','Date','date'],['person','Paid to','sel',[...S.people.map(p=>[p.id,p.name+' ('+tname(p)+')']),['','Other expense']]],['name','What for','text','e.g. Tempo rent'],['trade','Work type','trade'],['kind','Type','sel',['Payment','Advance']],['mode','Paid by','sel',['Cash','UPI','Bank']],['note','Note','text']],{kind:'Payment',mode:'Cash'}],
+ materials:['material',()=>[['site','Site','sel',so()],['date','Date','date'],['item','Item','text','e.g. Cement'],['trade','For which work','trade'],['qty','Quantity','num'],['unit','Unit','sel',['bags','nos','kg','litre','sq ft','cft','load','box','metre','ton']],['amount','Total bill (₹)','num'],['paid','Paid so far (₹)','num'],['shop','Shop or supplier','text'],['note','Note','text']],{unit:'bags'}],
+ machines:['JCB or Hitachi',()=>[['site','Site','sel',so()],['date','Date','date'],['type','Vehicle','veh'],['owner','Owner or driver','text','e.g. Ravi'],['unit','Rate is per','sel',[['Hours','Hour'],['Days','Day'],['Trips','Trip']]],['qty','How many','num','2 hr 30 min = 2.5'],['m1','Or meter start','num','optional'],['m2','Meter end','num','optional'],['rate','Rate (₹)','num'],['extra','Diesel, transport, bata (₹)','num'],['paid','Paid so far (₹)','num'],['trade','For which work','trade'],['note','Work done','text','e.g. Levelling behind temple']],{type:'JCB',unit:'Hours',trade:'Earthwork'}],
+ vehicles:['vehicle',()=>[['name','Vehicle name','text','e.g. Mini Hitachi 35'],['owner','Owner or driver','text','optional'],['unit','Rate is per','sel',[['Hours','Hour'],['Days','Day'],['Trips','Trip']]],['rate','Usual rate (₹)','num','optional'],['active','Show when adding work','chk']],{unit:'Hours',active:true}],
+ attendance:['work today',()=>[['count','People came','num'],['rate','Wage per person this day (₹)','num'],['note','Work done','area','e.g. Hall first coat finished']],{}],
+ measures:['sq ft work',()=>[['site','Site','sel',so()],['date','Date','date'],['person','Who did it','sel',sqp().map(p=>[p.id,p.name+' ('+tname(p)+')'])],['place','Place','text','e.g. Hall walls'],['l','Length (feet)','num','10 ft 6 in = 10.5'],['h','Height or width (feet)','num'],['nos','How many same size','num'],['less','Less doors and windows (sq ft)','num'],['total','Or write total sq ft directly','num','optional'],['rate','Rate per sq ft (₹)','num'],['note','Note','text','e.g. 2 coats']],{nos:1}],
+ trades:['',()=>[['progress','How much is finished','range'],['budget','Budget (₹)','num'],['note','Status','text','e.g. 2nd coat left']],{progress:0}]
+};
+function open(c,id,v,title){
+ const x=F[c],isNew=!by(c,id)&&!(c==='attendance'&&att().some(a=>a.id===id));armed=false;
+ v={...x[2],...v};if(x[1]().some(q=>q[0]==='site')&&!v.site)v.site=isNew?defS():'main';form={c,id,base:{...v},isNew,title};
+ $('ft').textContent=title||(isNew?'Add ':'Edit ')+x[0];$('err').textContent='';
+ $('fl').innerHTML='<div class="card">'+x[1]().map(([k,l,t,o])=>{const i=`id="f-${k}" name="${k}"`,num=t==='num'||t==='big',val=E(num&&!N(v[k])?'':v[k]??''),ph=E(typeof o==='string'?o:num?'0':'');
+  if(t==='sel'&&o.length<4&&k!=='person')return`<div class="fr col" data-f="${k}"><span id="l-${k}">${l}</span><select ${i} hidden>${opt(o,v[k]??'')}</select><div class="seg" role="group" aria-labelledby="l-${k}">${o.map(q=>{const[a,b]=Array.isArray(q)?q:[q,q];return`<button type="button" data-seg="f-${k}" data-v="${E(a)}">${E(b)}</button>`}).join('')}</div></div>`;
+  if(t==='area')return`<label class="fr col" data-f="${k}"><span>${l}</span><textarea ${i} rows="3" placeholder="${ph}">${val}</textarea></label>`;
+  if(t==='range')return`<label class="fr col" data-f="${k}"><span>${l}: <b id="rg"></b></span><input type="range" min="0" max="100" step="5" ${i} value="${N(v[k])}"></label>`;
+  if(t==='big')return`<label class="fr amtb" data-f="${k}"><span>₹</span><input type="number" inputmode="decimal" step="any" min="0" aria-label="${l}" ${i} value="${val}" placeholder="0"></label></div><div class="card">`;
+  return`<label class="fr" data-f="${k}"><span>${l}</span>${t==='chk'?`<input type="checkbox" ${i}${v[k]!==false?' checked':''}>`:t==='sel'?`<select ${i}>${opt(o,v[k]??'')}</select>`:t==='veh'?`<select ${i}>${opt([...new Set([...vehs().filter(act).map(x=>x.name),v[k]].filter(Boolean)),['+','New vehicle…']],v[k])}</select>`:t==='trade'?`<select ${i}>${opt([...new Set([...trades(),v[k]||'Other']),['+','New work type…']],v[k]||'Other')}</select>`:`<input type="${num?'number':t}"${num?' inputmode="decimal" step="any" min="0"':''}${t==='date'?` max="${today()}"`:''} ${i} value="${val}" placeholder="${ph}">`}</label>`+(t==='trade'?'<label class="fr" id="ntw" hidden><span>New work name</span><input id="f-nt" placeholder="e.g. False ceiling"></label>':t==='veh'?'<label class="fr" id="nvw" hidden><span>New vehicle name</span><input id="f-nv" placeholder="e.g. Water tanker"></label>':'')}).join('')+'</div>';
+ if(c==='measures'||c==='machines')$('fl').insertAdjacentHTML('beforeend','<p id="ar" role="status"></p>');
+ $('del').hidden=isNew||c==='trades'||(c==='vehicles'&&DV.some(n=>tid(n,'main')===id))||(c==='sites'&&id==='main');$('del').textContent='Delete';vis();if(!$('dlg').open){$('dlg').showModal();$('dlg').scrollTop=0}
+}
+function vis(){const g=k=>$('f-'+k)?.value,sh=(k,on)=>{const e=document.querySelector(`[data-f="${k}"]`);if(e)e.hidden=!on};
+ if(form.c==='people'){sh('rate',g('pay')==='daily');sh('sqrate',g('pay')==='sqft');sh('amount',g('pay')==='contract');sh('site',g('pay')==='contract'&&sites().length>1)}
+ else if($('f-site'))sh('site',sites().length>1);
+ if(form.c==='payments'){sh('name',!g('person'));sh('trade',!g('person'))}
+ if(form.c==='measures'){const m=Object.fromEntries(['l','h','nos','less','total','rate'].map(k=>[k,g(k)]));$('ar').textContent=Q(area(m))+' = '+R(mval(m))}
+ if(form.c==='machines'){const m=Object.fromEntries(['unit','qty','m1','m2','rate','extra','paid'].map(k=>[k,g(k)])),b=mbill(m),h=g('unit')==='Hours';sh('m1',h);sh('m2',h);$('ar').textContent=U(m)+' = '+R(b)+(N(m.paid)&&b>N(m.paid)?', '+R(b-N(m.paid))+' to pay':'')}
+ if(form.c==='attendance')sh('rate',(by('people',form.base.person)?.pay||'daily')==='daily');
+ if($('nvw'))$('nvw').hidden=g('type')!=='+';if($('ntw'))$('ntw').hidden=g('trade')!=='+'||document.querySelector('[data-f=trade]').hidden;document.querySelectorAll('[data-seg]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.seg).value===b.dataset.v));if($('rg'))$('rg').textContent=g('progress')+'%'}
+const vals=()=>Object.fromEntries([...$('f').querySelectorAll('[id^="f-"]')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));
+const oops=e=>e?.code==='quota_exceeded'?'Storage is full, so this was not saved.':e?.code==='invalid_argument'?'Not saved. You may only have permission to view.':'Not saved. Check the internet and try again.';
+function close(){form=null;$('dlg').close();snap()}
+
+async function flush(k){if(busy[k])return;busy[k]=1;
+ while(pend.has(k)){const v=pend.get(k),r=db.doc('attendance/'+k);
+  try{v?await r.set(v):await r.delete()}catch(e){if(pend.get(k)===v){pend.delete(k);say('Attendance: '+oops(e))}break}
+  if(pend.get(k)===v){S.attendance=S.attendance.filter(a=>a.id!==k);if(v)S.attendance.push({...v,id:k});pend.delete(k)}}
+ busy[k]=0;draw()}
+function setAtt(k,v,now){pend.set(k,v);clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),now?0:500);draw()}
+const attDoc=p=>{const k=day+'_'+p.id+(cur==='main'?'':'_'+cur),o=att().find(a=>a.id===k);return[k,o?{date:o.date,person:o.person,site:sof(o),count:N(o.count),rate:N(o.rate),note:o.note||''}:{date:day,person:p.id,site:cur,count:0,rate:(p.pay||'daily')==='daily'?N(p.rate):0,note:''}]};
+const can=()=>{if(db&&loaded())return true;say(db?'Still loading, one moment…':'Log in to save.');return false};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.seg){$(d.seg).value=d.v;$(d.seg).dispatchEvent(new Event('input',{bubbles:true}))}
+ else if(d.veh){const x=vehs().find(v=>v.id===d.veh);if(x&&can())open('vehicles',x.id,x,x.name)}
+ else if(d.mv){mv=d.mv;draw()}
+ else if(d.hm){hm=d.hm;home()}
+ else if(d.hf!=null){hf=d.hf;home()}
+ else if(d.all){allN=!allN;home()}
+ else if(d.sq){const p=by('people',d.sq);if(p&&can())open('measures',db.collection('measures').doc().id,{date:today(),person:p.id,rate:p.sqrate})}
+ else if(d.tab){if(d.tab==='day'&&tab==='home'){day=today();auto=true}tab=d.tab;draw();scrollTo(0,0);snap()}
+ else if(d.day){day=d.day;auto=day===today();tab='day';draw();snap()}
+ else if(d.new==='measures'&&!sqp().length){if(can())open('people',db.collection('people').doc().id,{trade:'Painting',pay:'sqft'},'Add sq ft worker')}
+ else if(d.new){if(can())open(d.new,db.collection(d.new).doc().id,{date:tab==='day'?day:today(),...(d.new==='payments'?{person:S.people.find(act)?.id||''}:d.new==='measures'?{person:(sqp().find(act)||sqp()[0])?.id||'',rate:(sqp().find(act)||sqp()[0])?.sqrate}:d.new==='machines'?pre(lastM()):{})})}
+ else if(d.edit){const x=by(d.edit,d.id);if(x&&can())open(d.edit,d.id,x)}
+ else if(d.trade){if(can())open('trades',tid(d.trade),{...(by('trades',tid(d.trade))||{}),name:d.trade,site:defS()},d.trade)}
+ else if(d.note){const p=by('people',d.note);if(p&&can()){const[k,v]=attDoc(p);open('attendance',k,v,p.name+', '+fd(day))}}
+ else if(d.st){const p=by('people',d.id);if(!p||!can())return;const[k,v]=attDoc(p),s=N(d.st);v.count=s===.5?(v.count%1?v.count-.5:v.count+.5):Math.max(0,v.count+s);setAtt(k,v.count||v.note?v:null)}
+});
+const pre=m=>{const L=vehs().filter(act),t=(m&&L.find(x=>x.name===m.type)||L[0])?.name||'JCB';return{...vpre(t),trade:m?.trade||'Earthwork'}};
+const go=d=>{if(!d||d>today())return;day=d;auto=d===today();draw();snap()};
+$('date').onclick=e=>{try{e.target.showPicker()}catch{}};$('prev').onclick=()=>go(shift(day,-1));$('next').onclick=()=>go(shift(day,1));$('date').onchange=e=>go(e.target.value);
+$('q').oninput=draw;$('f').addEventListener('input',e=>{if(form?.c==='measures'&&e.target.id==='f-person')$('f-rate').value=by('people',e.target.value)?.sqrate||'';if(form?.c==='machines'&&form.isNew&&e.target.id==='f-type'){const m=e.target.value==='+'?{}:vpre(e.target.value);$('f-rate').value=m.rate||'';$('f-owner').value=m.owner||'';if(m.unit)$('f-unit').value=m.unit}vis();snap()});
+$('cancel').onclick=close;$('dlg').addEventListener('cancel',e=>{e.preventDefault();close()});
+$('f').onsubmit=async e=>{e.preventDefault();if(!form||$('save').disabled)return;const{c,id,base}=form,v={...base};delete v.id;
+ for(const[k,,t]of F[c][1]()){const el=$('f-'+k);v[k]=t==='chk'?el.checked:t==='num'||t==='big'||t==='range'?N(el.value):el.value.trim();if(t==='veh'&&v[k]==='+'){const n=$('f-nv').value.trim();v[k]=vehs().find(x=>low(x.name)===low(n))?.name||n}if(t==='trade'&&v[k]==='+')v[k]=$('f-nt').value.trim()||'Other'}
+ if(c==='machines'){if(v.unit!=='Hours')v.m1=v.m2=0;v.amount=mbill(v)}
+ const bad=c==='machines'&&!v.type?'Write the vehicle name.':c==='vehicles'&&vehs().some(x=>x.id!==id&&low(x.name)===low(v.name))?'This vehicle is already in the list.':(c==='people'||c==='sites'||c==='vehicles')&&!v.name?'Write the name.':c==='people'&&v.pay==='sqft'&&!(v.sqrate>0)?'Write the rate per sq ft.':c==='measures'&&!v.person?'Choose who did it.':c==='measures'&&!v.place?'Write the place, like Hall walls.':c==='measures'&&!(area(v)>0)?'Write length and height, or total sq ft.':c==='measures'&&!(v.rate>0)?'Write the rate per sq ft.':c==='machines'&&N(v.m2)&&!(v.m2>v.m1&&v.m1>0)?'Meter end must be more than meter start.':c==='machines'&&!(mq(v)>0)?'Write how many hours, days or trips.':c==='machines'&&v.paid>mbill(v)?'Paid is more than the bill. Check the rate.':c==='materials'&&!v.item?'Write the item name.':c==='payments'&&!(v.amount>0)?'Write the amount.':'date'in v&&(!v.date||v.date>today())?'Choose a date up to today.':Object.values(v).some(x=>typeof x==='number'&&x<0)?'Amounts cannot be minus.':c==='materials'&&v.paid>v.amount?'Paid is more than the bill.':'';
+ if(bad){$('err').textContent=bad;return}
+ if(c==='payments'&&v.person){v.name=by('people',v.person)?.name||'';v.trade=tname(by('people',v.person)||{})}
+ if(c==='attendance'){setAtt(id,v.count||v.note?v:null,1);close();return}
+ $('save').disabled=true;try{await db.doc(c+'/'+id).set(v);S[c]=S[c].filter(x=>x.id!==id).concat({...v,id});if(c==='vehicles'&&base.name&&base.name!==v.name)for(const m of S.machines.filter(m=>m.type===base.name)){const{id:mi,...o}=m;o.type=v.name;await db.doc('machines/'+mi).set(o);S.machines=S.machines.map(x=>x.id===mi?{...o,id:mi}:x)}if(c==='sites'&&!inS({site:id}))cur=id;close();draw()}catch(x){$('err').textContent=oops(x)}$('save').disabled=false};
+$('del').onclick=async()=>{const{c,id}=form;
+ if(c==='people'&&(S.payments.some(p=>p.person===id)||S.measures.some(m=>m.person===id)||att().some(a=>a.person===id))){$('err').textContent='This person has entries in the accounts. Untick "Still working here" instead.';return}
+ if(c==='sites'&&(['payments','materials','measures','trades','machines'].some(k=>V(k,id).length)||attV(id).length||S.people.some(p=>p.pay==='contract'&&sof(p)===id))){$('err').textContent='This site has entries in the accounts, so it cannot be deleted.';return}
+ if(c==='vehicles'&&S.machines.some(m=>m.type===form.base.name)){$('err').textContent='This vehicle has entries. Turn off "Show when adding work" instead.';return}
+ if(!armed){armed=true;$('del').textContent='Tap again to delete';return}
+ if(c==='attendance'){setAtt(id,null,1);close();return}
+ try{await db.doc(c+'/'+id).delete();S[c]=S[c].filter(x=>x.id!==id);close();draw()}catch(x){$('err').textContent=oops(x)}};
+
+$('copy').onclick=async()=>{const g=x=>tag(x)?` [${tag(x)}]`:'',a=attV().filter(x=>x.date===day),p=V('payments').filter(x=>x.date===day),m=V('materials').filter(x=>x.date===day),mc=V('machines').filter(x=>x.date===day),ms=V('measures').filter(x=>x.date===day);
+ const t=[`${sites().length>1?(cur==='all'?'All sites':sname({site:cur})):'Kelsa lekka'}, ${fd(day,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}`,'',`People: ${cnt(sum(a,x=>N(x.count)))}`,...a.map(x=>`- ${by('people',x.person)?.name||''}: ${cnt(N(x.count))}${x.note?', '+x.note:''}${g(x)}`),...(ms.length?['',`Sq ft work: ${Q(sum(ms,area))}`,...ms.map(x=>`- ${x.place}, ${by('people',x.person)?.name||''}: ${Q(area(x))}, ${R(mval(x))}${g(x)}`)]:[]),...(mc.length?['',`JCB, Hitachi: ${R(sum(mc,x=>N(x.amount)))}`,...mc.map(x=>`- ${x.type}${x.owner?' ('+x.owner+')':''}: ${U(x)}, ${R(N(x.amount))}${N(x.amount)>N(x.paid)?', '+R(N(x.amount)-N(x.paid))+' to pay':''}${x.note?', '+x.note:''}${g(x)}`)]:[]),'',`Payments: ${R(sum(p,x=>N(x.amount)))}`,...p.map(x=>`- ${payN(x)}: ${R(N(x.amount))} (${x.mode})${g(x)}`),'',`Material: ${R(sum(m,x=>N(x.amount)))}`,...m.map(x=>`- ${x.item} ${x.qty||''} ${x.qty?x.unit:''}: ${R(N(x.amount))}${N(x.amount)>N(x.paid)?', '+R(N(x.amount)-N(x.paid))+' to pay':''}${g(x)}`)].join('\n');
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Could not copy'}setTimeout(()=>$('copy').textContent='Copy day report',1800)};
+$('csv').onclick=async()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ const rows=[...attV().map(a=>{const p=by('people',a.person)||{};return[a.date,'Attendance',p.name,tname(p),a.count,'people',(p.pay||'daily')==='daily'?N(a.count)*N(a.rate):'','',a.note]}),...V('measures').map(m=>{const p=by('people',m.person)||{};return[m.date,'Sq ft work',p.name,tname(p),area(m),'sq ft',mval(m),'',[m.place,m.note].filter(Boolean).join(', ')]}),...V('machines').map(m=>[m.date,'Machine',m.type,tname(m),mq(m),m.unit,m.amount,m.paid,[m.owner,m.note].filter(Boolean).join(', ')]),...V('payments').map(p=>[p.date,p.kind,payN(p),payT(p),'','','',p.amount,[p.mode,p.note].filter(Boolean).join(', ')]),...V('materials').map(m=>[m.date,'Material',m.item,tname(m),m.qty,m.unit,m.amount,m.paid,[m.shop,m.note].filter(Boolean).join(', ')])].sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+ try{await dl.save({filename:'kelsa-lekka-'+today()+'.csv',data:'\ufeff'+[['Date','Type','Name','Work','Quantity','Unit','Bill or wage','Paid','Note'],...rows].map(r=>r.map(q).join(',')).join('\r\n')})}catch{}};
+
+function snap(){}
+let back=null;
+function restore(){if(!back||!loaded())return;const b=back;back=null;if(!F[b.c])return;open(b.c,b.id,b.base,b.title);for(const[k,v]of Object.entries(b.vals||{})){const e=$(k);if(e)e.type==='checkbox'?e.checked=v:e.value=v}vis()}
+async function start(s){s=s||{};if(s.tab)tab=s.tab;if(s.day){day=s.day;auto=false}back=s.form||null;draw();
+ db=await window.kelsa.use('db');draw();
+ const slow=setTimeout(()=>say('Records are slow to load. Check the internet; it will keep trying.'),10000);
+ for(const c of C)db.collection(c).onSnapshot(q=>{S[c]=q.docs.map(d=>({...d.data(),id:d.id}));if(!q.metadata.fromCache)ready[c]=1;if(loaded()){if(!S.ok){S.ok=1;clearTimeout(slow);say('')}restore()}draw()},()=>{clearTimeout(slow);say('Could not load your records. Check the internet; trying again…')});
+ try{dl=await window.kelsa.use('downloads')}catch{}$('csvc').hidden=!dl}
+setInterval(()=>{if(auto&&day!==today()&&!form){day=today();draw()}},60000);
+start();
+}
+</script></body></html>
